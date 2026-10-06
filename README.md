@@ -2,9 +2,11 @@
 
 Chatbot nông-lâm nghiệp & STEM: FastAPI + TF-IDF retrieval + LLM cấu hình
 trong `.env` (mặc định `gpt-4o-mini` qua endpoint OpenAI-compatible) +
-UI Deep Chat 1 file (`frontend/index.html`).
+giao diện web React + Vite + TypeScript (`frontend/`), không dùng icon/emoji.
 
 ## Chạy nhanh
+
+Backend (cần Python 3.10+):
 
 ```bash
 pip install -r requirements.txt
@@ -12,11 +14,24 @@ python -m backend.build_index
 pytest backend/tests -q
 python -m backend.eval.run_eval
 uvicorn backend.FastApiDev:app --host 127.0.0.1 --port 8000
-# Mở frontend: frontend/index.html?api=http://127.0.0.1:8000
 ```
 
+Frontend (cần Node 20+), mở terminal khác:
+
+```bash
+cd frontend
+npm install
+npm run dev          # http://localhost:5173, tự proxy /chat /health /stats sang :8000
+npm test             # unit test phần xử lý văn bản
+npm run build        # typecheck + build ra frontend/dist
+```
+
+Backend chạy cổng khác: `VITE_DEV_API=http://127.0.0.1:8001 npm run dev`.
+Trỏ giao diện tới backend ở nơi khác: thêm `?api=https://...` vào URL, hoặc
+đặt biến `VITE_API_URL` lúc build.
+
 Không có key trong `.env` (hoặc `MOCK_MODE=1`) thì server tự trả lời
-trích xuất từ seed (`mock_mode: true` ở `/health`), UI vẫn demo được.
+trích xuất từ seed (`mock_mode: true` ở `/health`).
 
 ## API
 
@@ -40,15 +55,23 @@ backend/
   data/                  # 30 seed: 12 nông + 10 lâm + 8 STEM
   tests/safety/          # pytest BLOCKING
   eval/questions.json    # bộ 20 câu hỏi
-frontend/index.html      # Deep Chat: chọn vai trò, gợi ý, voice, nguồn, TTS
+frontend/                # Vite + React + TS
+  src/App.tsx            # khung ứng dụng, chọn/đổi vai trò
+  src/roles.ts           # danh sách vai trò, lời chào, câu hỏi gợi ý
+  src/api.ts             # gọi POST /chat, chuẩn hóa lỗi tiếng Việt
+  src/text.ts            # lọc icon/mã nguồn thô, định dạng an toàn (có test)
+  src/hooks/useSpeech.ts # nhận dạng giọng nói (nút Nói) + đọc to
+  src/components/        # RolePicker, Chat, AnswerCard, Composer
+  src/styles.css         # toàn bộ màu sắc/kích thước (biến CSS ở :root)
+api/index.py             # entry serverless Vercel cho API
 ```
 
 ## Deploy Vercel
 
-Chuẩn bị sẵn: `vercel.json` (API `/chat|/health|/stats` -> `api/index.py`,
-`/` -> `frontend/index.html`), entry `api/index.py` (tự bóc prefix
-`/api/index` nếu Vercel chuyển path đã rewrite), log về `/tmp` khi
-`VERCEL=1`, frontend tự trỏ cùng origin khi deploy.
+Chuẩn bị sẵn: `vercel.json` build giao diện (`cd frontend && npm ci &&
+npm run build`) và phục vụ `frontend/dist` ở `/`; API `/chat|/health|/stats`
+-> `api/index.py` (tự bóc prefix `/api/index` nếu Vercel chuyển path đã
+rewrite), log về `/tmp` khi `VERCEL=1`, giao diện tự gọi API cùng origin.
 
 ```bash
 git push origin main   # repo này đã git init + commit sẵn
