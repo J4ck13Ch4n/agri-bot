@@ -79,7 +79,15 @@ def _load() -> None:
         _docs = [by_id[i] for i in ids if i in by_id]
         _vocab = payload.get("vocab", {})
         _doc_vecs = payload.get("vecs", [])
-    elif _docs:
+    if not _docs:
+        # Không có file index (serverless/gitignore): build thẳng từ seed.
+        try:
+            from .build_index import load_seed
+
+            _docs = load_seed()
+        except (OSError, ValueError):
+            _docs = []
+    if _docs and not _doc_vecs:
         _vocab, _doc_vecs = build_vectors(_docs)
 
 

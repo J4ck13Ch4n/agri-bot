@@ -154,10 +154,17 @@ def test_retrieval_works_without_diacritics():
     assert top["id"] in {"nong-lua-bon-phan-03", "nong-lua-dong-xuan-01"}
 
 
-def test_health_not_ok_when_index_empty(client, monkeypatch):
+def test_health_not_ok_when_index_empty(client, monkeypatch, tmp_path):
+    from backend import build_index
+
+    # Không file index VÀ không seed (deploy thiếu data) -> degraded.
+    # Thiếu mỗi file index thì store tự build từ seed, vẫn ok.
     monkeypatch.setattr(store, "_docs", [])
+    monkeypatch.setattr(store, "_vocab", {})
+    monkeypatch.setattr(store, "_doc_vecs", [])
     monkeypatch.setattr(store, "DOCS_JSON", Path("nope.json"))
     monkeypatch.setattr(store, "TFIDF_PKL", Path("nope.pkl"))
+    monkeypatch.setattr(build_index, "DATA_DIR", tmp_path)
     assert client.get("/health").json()["status"] != "ok"
 
 
