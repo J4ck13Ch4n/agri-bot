@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatAccessCode,
   limitForSpeech,
   parseInline,
   SPEECH_MAX_CHARS,
@@ -172,5 +173,26 @@ describe('limitForSpeech', () => {
 
   it('luôn nằm trong giới hạn của máy chủ', () => {
     expect(limitForSpeech('a '.repeat(2000)).length).toBeLessThanOrEqual(SPEECH_MAX_CHARS)
+  })
+})
+
+describe('formatAccessCode', () => {
+  it('viết hoa và chèn dấu gạch sau mỗi 4 ký tự', () => {
+    expect(formatAccessCode('kj4mx9qt')).toBe('KJ4M-X9QT')
+    expect(formatAccessCode('kj4m-x9')).toBe('KJ4M-X9')
+  })
+
+  it('không để dấu gạch thừa ở cuối và bỏ khoảng trắng/ký tự lạ', () => {
+    expect(formatAccessCode('KJ4M ')).toBe('KJ4M')
+    expect(formatAccessCode(' kj4m  x9qt! ')).toBe('KJ4M-X9QT')
+    expect(formatAccessCode('')).toBe('')
+  })
+
+  it('dán mã đã có dấu gạch vẫn ra đúng một dạng', () => {
+    expect(formatAccessCode('KJ4M-X9QT')).toBe('KJ4M-X9QT')
+  })
+
+  it('giới hạn độ dài để không dán nhầm đoạn văn dài', () => {
+    expect(formatAccessCode('A'.repeat(100)).replace(/-/g, '').length).toBe(24)
   })
 })

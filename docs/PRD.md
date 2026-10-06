@@ -85,7 +85,7 @@ Giao diện quản trị đầy đủ cho A-01 đến A-04 để sang Phase 2.
 | **Hiệu năng** | MVP: phản hồi đầy đủ p95 < 6s; Phase 2 (có streaming): ký tự đầu tiên hiện ra < 2s. Pipeline có ≥ 2 lần gọi LLM nối tiếp nên mục tiêu < 3s cho cả câu trả lời không khả thi |
 | **Tải** | MVP: 10–20 người dùng đồng thời (demo). Mục tiêu 1.000 người dùng đồng thời chuyển sang Phase 2, cần server trả phí và cache |
 | **Khả dụng** | MVP: best-effort (Render free ngủ khi rảnh, khởi động lại khoảng 50s, nên ping giữ ấm trước buổi demo). Phase 2: uptime ≥ 99%. Hoạt động trên 3G/4G/WiFi |
-| **Bảo mật & quyền riêng tư** | HTTPS; không lưu thông tin cá nhân (họ tên, SĐT); tuân thủ **Nghị định 13/2023/NĐ-CP** (có người dùng 11–18 tuổi); thông báo rõ rằng voice qua Chrome được gửi tới Google để nhận dạng |
+| **Bảo mật & quyền riêng tư** | HTTPS; không lưu thông tin cá nhân (họ tên, SĐT); truy cập bằng mã nhóm do quản trị cấp (không có tài khoản cá nhân, xem README); tuân thủ **Nghị định 13/2023/NĐ-CP** (có người dùng 11–18 tuổi); thông báo rõ rằng voice qua Chrome được gửi tới Google để nhận dạng |
 | **Khả năng mở rộng** | Kiến trúc modular, dễ thêm module mới; lớp LLM qua LangChain để đổi/dự phòng nhà cung cấp khi hết quota |
 | **Ngôn ngữ** | Tiếng Việt là chính. Phương ngữ miền Trung: **chưa đảm bảo ở MVP** (Web Speech API nhận kém) → F-14 |
 | **Thiết bị** | Mobile-first; hỗ trợ Android/iOS/Web |

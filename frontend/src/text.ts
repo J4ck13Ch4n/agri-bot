@@ -143,3 +143,9 @@ export function limitForSpeech(text: string, max = SPEECH_MAX_CHARS): string {
   const lastSpace = head.lastIndexOf(' ')
   return (lastSpace > 0 ? head.slice(0, lastSpace) : head).trim()
 }
+
+/** Định dạng mã truy cập khi gõ: viết hoa, bỏ ký tự lạ, chèn "-" sau mỗi 4 ký tự. */
+export function formatAccessCode(raw: string): string {
+  const clean = raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24)
+  return clean.replace(/(.{4})(?=.)/g, '$1-')
+}

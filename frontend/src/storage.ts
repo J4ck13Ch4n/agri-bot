@@ -30,3 +30,21 @@ export function loadRole(): RoleKey | null {
 export function saveRole(key: RoleKey): void {
   write(ROLE_KEY, key)
 }
+
+const TOKEN_KEY = 'nonglam.token'
+
+export function loadToken(): string | null {
+  return read(TOKEN_KEY)
+}
+
+export function saveToken(token: string): void {
+  write(TOKEN_KEY, token)
+}
+
+export function clearToken(): void {
+  try {
+    window.localStorage.removeItem(TOKEN_KEY)
+  } catch {
+    // Bỏ qua nếu storage bị chặn.
+  }
+}

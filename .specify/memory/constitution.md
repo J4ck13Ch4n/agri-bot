@@ -22,7 +22,9 @@ Output LLM được parse theo schema (structured output) và escape trước kh
 Nội dung người dùng nhập không được thay đổi system prompt, vai trò hay quy tắc an toàn.
 
 ### IV. Quyền riêng tư theo mặc định
-Không đăng nhập, không thu thập họ tên, SĐT, vị trí chính xác. `session_id` là UUID ngẫu nhiên.
+Không tài khoản cá nhân: không thu thập họ tên, SĐT, email, vị trí chính xác. Truy cập được bảo vệ
+bằng mã nhóm do quản trị cấp (trường, HTX, lớp) để chặn lạm dụng quota; mã không gắn với một người.
+`session_id` là UUID ngẫu nhiên.
 Log hội thoại ẩn danh, append-only. Tuân thủ Nghị định 13/2023/NĐ-CP, đặc biệt vì có người
 dùng 11–18 tuổi. UI phải thông báo rằng voice qua trình duyệt được gửi tới bên thứ ba để nhận dạng.
 
@@ -53,4 +55,10 @@ Lỗi safety → chặn câu trả lời thay vì cho qua. Pin phiên bản depe
   MINOR: thêm nguyên tắc mới; PATCH: diễn đạt lại) và ghi lý do. Bản nhầm dự án cũ lưu tại
   `.specify/memory/constitution.sentinel.bak.md` chỉ để đối chiếu, không có hiệu lực.
 
-**Version**: 1.0.0 | **Ratified**: 2026-10-06 | **Last Amended**: 2026-10-06
+**Version**: 1.1.0 | **Ratified**: 2026-10-06 | **Last Amended**: 2026-10-07
+
+### Lịch sử sửa
+- 1.1.0 (2026-10-07), MINOR: nguyên tắc IV từ "Không đăng nhập" thành "Không tài khoản cá nhân",
+  cho phép đăng nhập bằng mã nhóm. Lý do: API công khai bị rủi ro bị gọi hết quota; mã nhóm
+  không thu thập thông tin cá nhân nên mục tiêu riêng tư của nguyên tắc IV giữ nguyên.
+- 1.0.0 (2026-10-06): bản đầu.

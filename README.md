@@ -46,6 +46,39 @@ trích xuất từ seed (`mock_mode: true` ở `/health`).
   (quá tải hoặc chưa bật), `502`. Nút "Nghe" trên giao diện gọi endpoint này.
 - `GET /health`, `GET /stats`.
 
+## Đăng nhập bằng mã truy cập
+
+Để người lạ không gọi hết quota, backend đòi **mã truy cập theo nhóm** (trường, HTX, lớp).
+Đăng nhập chỉ bật khi biến `ACCESS_CODES` có ít nhất một mã hợp lệ; để trống thì API mở như cũ.
+Khi đã bật, `/chat`, `/tts`, `/stats` yêu cầu `Authorization: Bearer <token>` và chạy trước khi
+chạm tới bất kỳ model nào; `/health` vẫn công khai (báo cờ `auth` cho giao diện).
+
+1. Sinh khóa ký token (một lần) và mã cho từng nhóm (lệnh chỉ in ra màn hình của bạn):
+
+   ```bash
+   python -m backend.auth secret          # giá trị cho AUTH_SECRET
+   python -m backend.auth code truong-a   # ví dụ: truong-a:KJ4M-X9QT
+   ```
+
+2. Đặt biến môi trường (Vercel: Settings, Environment Variables, Production, rồi **Redeploy**
+   vì Vercel chỉ áp dụng biến mới cho bản deploy mới):
+   - `AUTH_SECRET`: khóa ký, tối thiểu 32 ký tự, giữ bí mật. Thiếu khóa thì không ai đăng nhập được.
+   - `ACCESS_CODES`: `truong-a:KJ4M-X9QT,htx-b:73HD-PWNR` (phân cách bằng dấu phẩy hoặc xuống dòng).
+     Phần trước dấu `:` là nhãn nhóm, mã tối thiểu 8 ký tự, không phân biệt hoa thường và bỏ qua
+     dấu cách/gạch khi nhập.
+   - Tùy chọn: `AUTH_TOKEN_DAYS` (30), `LOGIN_ATTEMPTS_PER_MIN` (8), `LABEL_CHAT_LIMIT_PER_MIN`
+     (120), `LABEL_TTS_LIMIT_PER_MIN` (40).
+
+3. Phát mã cho từng nhóm. **Thu hồi**: xóa hoặc đổi mã trong `ACCESS_CODES` rồi deploy, mọi token
+   cấp từ mã đó mất hiệu lực ngay.
+
+Bảo vệ: so khớp mã không phụ thuộc thời gian, giới hạn số lần thử mỗi IP, mỗi lần sai chậm 0,4 giây,
+token ký HMAC chỉ chứa nhãn nhóm và dấu vân tay (không chứa mã), hạn mức chat/nghe theo từng mã.
+
+Giới hạn cần biết: bộ đếm tần suất nằm trong bộ nhớ từng instance nên trên serverless chỉ là lớp
+bảo vệ phụ. **Hãy đặt hạn mức chi tiêu ngay tại nhà cung cấp API** làm lớp chắc chắn. Mã bị chia sẻ
+vẫn dùng được cho đến khi bạn đổi mã; token lưu trong localStorage của trình duyệt.
+
 ## Cấu trúc
 
 ```

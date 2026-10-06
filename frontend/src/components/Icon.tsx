@@ -20,6 +20,8 @@ export type IconName =
   | 'farmer'
   | 'forest'
   | 'coop'
+  | 'key'
+  | 'logout'
 
 // Icon nét mảnh tự vẽ trên lưới 24x24: dùng chung stroke nên đổi màu bằng `color`.
 const PATHS: Record<IconName, ReactNode> = {
@@ -94,6 +96,18 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <path d="M12 21v-5" />
       <path d="m12 3 6 8h-3.500l4 6H5.500l4-6H6z" />
+    </>
+  ),
+  key: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="m11 12 8-8M16 7l3 3M14 9l2 2" />
+    </>
+  ),
+  logout: (
+    <>
+      <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
+      <path d="m16 8 4 4-4 4M20 12H9" />
     </>
   ),
   coop: (

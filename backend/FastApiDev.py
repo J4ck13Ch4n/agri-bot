@@ -19,13 +19,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 load_dotenv()
 
-from . import llm_client
+from . import auth, llm_client
 from .main_processing import answer_question
 from .NongTriConservation import doc_count
 
@@ -67,6 +67,13 @@ RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "30"))
 # Giọng đọc tốn tiền hơn chat nên có hạn mức riêng, thấp hơn.
 TTS_RATE_LIMIT_PER_MIN = int(os.environ.get("TTS_RATE_LIMIT_PER_MIN", "10"))
 TTS_MAX_CHARS = 1200
+# Chống đoán mã: số lần thử đăng nhập mỗi phút trên mỗi IP (kể cả lần đúng).
+LOGIN_ATTEMPTS_PER_MIN = int(os.environ.get("LOGIN_ATTEMPTS_PER_MIN", "8"))
+# Hạn mức theo từng mã truy cập (cộng dồn mọi người dùng chung mã), tránh một mã
+# bị lộ làm cạn quota. Bộ đếm nằm trong bộ nhớ từng instance nên chỉ là lớp bảo vệ
+# bổ sung; lớp chắc chắn là hạn mức chi tiêu đặt ở nhà cung cấp API.
+LABEL_CHAT_LIMIT_PER_MIN = int(os.environ.get("LABEL_CHAT_LIMIT_PER_MIN", "120"))
+LABEL_TTS_LIMIT_PER_MIN = int(os.environ.get("LABEL_TTS_LIMIT_PER_MIN", "40"))
 _RATE_HITS: dict[str, list[float]] = {}
 
 
@@ -107,6 +114,30 @@ def _rate_limited(ip: str, limit: int | None = None) -> bool:
     hits.append(now)
     _RATE_HITS[ip] = hits
     return len(hits) > (RATE_LIMIT_PER_MIN if limit is None else limit)
+
+
+def require_auth(authorization: str | None = Header(default=None)) -> str:
+    """Yêu cầu token hợp lệ khi đã bật đăng nhập; trả về nhãn nhóm ('open' nếu tắt).
+
+    Chạy trước phần xử lý nên người lạ không bao giờ chạm tới model (không tốn quota).
+    """
+    if not auth.auth_enabled():
+        return "open"
+    token = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+    label = auth.verify_token(token)
+    if label is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Cần đăng nhập bằng mã truy cập.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return label
+
+
+class LoginRequest(BaseModel):
+    code: str = Field(min_length=1, max_length=64)
 
 
 class ChatRequest(BaseModel):
@@ -165,11 +196,47 @@ def health() -> dict:
         "mock_mode": os.environ.get("MOCK_MODE", "") == "1"
         or not llm_client.configured(),
         "docs": n,
+        # Giao diện đọc hai cờ này để biết có hiện trang nhập mã không.
+        "auth": auth.auth_enabled(),
+        "auth_ready": auth.auth_ready(),
     }
 
 
+@app.post("/auth/login")
+def login(req: LoginRequest, request: Request) -> dict:
+    """Đổi mã truy cập lấy token."""
+    if not auth.auth_enabled():
+        raise HTTPException(status_code=404, detail="Chưa bật đăng nhập.")
+    if not auth.auth_ready():
+        raise HTTPException(
+            status_code=503,
+            detail="Máy chủ chưa cấu hình đăng nhập (thiếu AUTH_SECRET).",
+        )
+    if _rate_limited(f"login:{_client_ip(request)}", LOGIN_ATTEMPTS_PER_MIN):
+        raise HTTPException(
+            status_code=429,
+            detail="Bạn nhập mã quá nhiều lần. Vui lòng chờ khoảng 1 phút rồi thử lại.",
+        )
+    matched = auth.match_code(req.code)
+    if matched is None:
+        # Chậm lại một chút để việc đoán mã tốn thời gian hơn nữa.
+        time.sleep(0.4)
+        raise HTTPException(
+            status_code=401, detail="Mã không đúng. Vui lòng kiểm tra lại."
+        )
+    label, code = matched
+    token, expires_at = auth.issue_token(label, code)
+    return {"token": token, "label": label, "expires_at": expires_at}
+
+
+@app.get("/auth/me")
+def me(label: str = Depends(require_auth)) -> dict:
+    """Kiểm tra token còn dùng được không (giao diện gọi khi mở lại trang)."""
+    return {"label": label}
+
+
 @app.get("/stats")
-def stats() -> dict:
+def stats(_label: str = Depends(require_auth)) -> dict:
     total = 0
     by_domain: Counter[str] = Counter()
     by_user: Counter[str] = Counter()
@@ -190,10 +257,19 @@ def stats() -> dict:
 
 
 @app.post("/chat", response_model=ChatResponse)
-def chat(req: ChatRequest, request: Request) -> dict:
+def chat(
+    req: ChatRequest, request: Request, label: str = Depends(require_auth)
+) -> dict:
     question = req.question.strip()
     if not question:
         raise HTTPException(status_code=422, detail="Câu hỏi không được để trống.")
+    if label != "open" and _rate_limited(
+        f"label:{label}:chat", LABEL_CHAT_LIMIT_PER_MIN
+    ):
+        raise HTTPException(
+            status_code=429,
+            detail="Mã truy cập này đang được dùng quá nhiều. Vui lòng thử lại sau ít phút.",
+        )
     ip = _client_ip(request)
     if _rate_limited(ip):
         raise HTTPException(
@@ -255,7 +331,9 @@ def _tts_cache_put(key: str, audio: bytes) -> None:
 
 
 @app.post("/tts")
-def tts(req: TtsRequest, request: Request) -> Response:
+def tts(
+    req: TtsRequest, request: Request, label: str = Depends(require_auth)
+) -> Response:
     """Đọc to một đoạn văn tiếng Việt, trả về mp3."""
     text = req.text.strip()
     if not text:
@@ -269,6 +347,11 @@ def tts(req: TtsRequest, request: Request) -> Response:
 
     if os.environ.get("MOCK_MODE", "") == "1" or not llm_client.configured():
         raise HTTPException(status_code=503, detail="Máy chủ chưa bật giọng đọc.")
+    if label != "open" and _rate_limited(f"label:{label}:tts", LABEL_TTS_LIMIT_PER_MIN):
+        raise HTTPException(
+            status_code=429,
+            detail="Mã truy cập này đang được dùng quá nhiều. Vui lòng thử lại sau ít phút.",
+        )
     if _rate_limited(f"tts:{_client_ip(request)}", TTS_RATE_LIMIT_PER_MIN):
         raise HTTPException(
             status_code=429,
