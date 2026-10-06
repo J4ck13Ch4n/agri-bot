@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, askChat, type ChatResponse } from '../api'
-import { useSpeechRecognition, useSpeechSynthesis } from '../hooks/useSpeech'
+import { useSpeechPlayback, useSpeechRecognition } from '../hooks/useSpeech'
 import type { Role } from '../roles'
 import { stripIcons } from '../text'
 import { AnswerCard } from './AnswerCard'
@@ -49,7 +49,7 @@ export function Chat({ role }: Props) {
     setVoiceDraft(true)
   }, [])
   const mic = useSpeechRecognition(onTranscript)
-  const tts = useSpeechSynthesis()
+  const tts = useSpeechPlayback()
 
   useEffect(() => () => pending.current?.abort(), [])
 
@@ -142,8 +142,8 @@ export function Chat({ role }: Props) {
                   key={m.id}
                   id={m.id}
                   data={m.data}
-                  canSpeak={tts.supported}
-                  speaking={tts.speakingId === m.id}
+                  speech={tts.stateOf(m.id)}
+                  speechMessage={tts.messageOf(m.id)}
                   onSpeak={tts.speak}
                   onStopSpeaking={tts.stop}
                 />

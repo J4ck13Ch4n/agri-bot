@@ -6,6 +6,7 @@
   "rewrites": [
     { "source": "/chat", "destination": "/api/index?endpoint=chat" },
     { "source": "/health", "destination": "/api/index?endpoint=health" },
-    { "source": "/stats", "destination": "/api/index?endpoint=stats" }
+    { "source": "/stats", "destination": "/api/index?endpoint=stats" },
+    { "source": "/tts", "destination": "/api/index?endpoint=tts" }
   ]
 }

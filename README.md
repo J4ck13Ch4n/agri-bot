@@ -38,6 +38,12 @@ trích xuất từ seed (`mock_mode: true` ở `/health`).
 - `POST /chat` nhận `{question, session_id, user_type}` trả
   `{answer, sources[{id,title,source,confidence}], domain, user_type,
   warning, session_id, latency_ms}`. Hết quota LLM → `503` tiếng Việt.
+- `POST /tts` nhận `{text}` (tối đa 1200 ký tự) trả `audio/mpeg`: giọng đọc tiếng
+  Việt do model `TTS_MODEL` (mặc định `gpt-4o-mini-tts`, giọng `TTS_VOICE=alloy`)
+  tạo qua cùng cổng API với chat. Tốn tiền theo từng lần đọc nên có hạn mức riêng
+  `TTS_RATE_LIMIT_PER_MIN` (mặc định 10 lần/phút/IP) và bộ nhớ đệm trong tiến trình
+  (đọc lại cùng nội dung không tốn thêm). Lỗi: `422` (rỗng/quá dài), `429`, `503`
+  (quá tải hoặc chưa bật), `502`. Nút "Nghe" trên giao diện gọi endpoint này.
 - `GET /health`, `GET /stats`.
 
 ## Cấu trúc
@@ -83,7 +89,8 @@ git push origin main   # repo này đã git init + commit sẵn
 
 Biến môi trường trên dashboard (Production): `CUSTOM_BASE_URL`,
 `CUSTOM_API_KEY`, `LLM_MODEL`, `EMBEDDING_MODEL`, `MOCK_MODE=0`,
-`RATE_LIMIT_PER_MIN=30`, `TRUST_PROXY=1`, `TRUST_PROXY_DEPTH=1`
+`RATE_LIMIT_PER_MIN=30`, (tùy chọn) `TTS_MODEL`, `TTS_VOICE`,
+`TTS_RATE_LIMIT_PER_MIN`, `TRUST_PROXY=1`, `TRUST_PROXY_DEPTH=1`
 (Vercel là đúng 1 proxy; thêm CDN thì depth 2). Python 3.12.
 Không commit `.env` (đã gitignore + vercelignore).
 

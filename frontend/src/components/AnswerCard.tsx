@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ChatResponse } from '../api'
+import type { SpeechState } from '../hooks/useSpeech'
 import {
   CONFIDENCE_LABEL,
   speakableText,
@@ -14,8 +15,9 @@ import { Icon } from './Icon'
 interface Props {
   id: string
   data: ChatResponse
-  speaking: boolean
-  canSpeak: boolean
+  speech: SpeechState
+  /** Lý do khi giọng đọc lỗi, hiện ngay dưới các nút. */
+  speechMessage?: string
   onSpeak: (id: string, text: string) => void
   onStopSpeaking: () => void
 }
@@ -49,7 +51,21 @@ function Inline({ spans }: { spans: Span[] }) {
   )
 }
 
-export function AnswerCard({ id, data, speaking, canSpeak, onSpeak, onStopSpeaking }: Props) {
+const SPEECH_LABEL: Record<SpeechState, string> = {
+  idle: 'Nghe',
+  loading: 'Đang tải',
+  playing: 'Dừng',
+  error: 'Lỗi đọc',
+}
+
+const SPEECH_ARIA: Record<SpeechState, string> = {
+  idle: 'Đọc to câu trả lời',
+  loading: 'Đang tải giọng đọc, bấm để hủy',
+  playing: 'Dừng đọc',
+  error: 'Không đọc được, bấm để thử lại',
+}
+
+export function AnswerCard({ id, data, speech, speechMessage, onSpeak, onStopSpeaking }: Props) {
   const [showSources, setShowSources] = useState(false)
   const [copy, setCopy] = useState<'idle' | 'ok' | 'fail'>('idle')
   const [canCollapse, setCanCollapse] = useState(false)
@@ -135,18 +151,30 @@ export function AnswerCard({ id, data, speaking, canSpeak, onSpeak, onStopSpeaki
       )}
 
       <div className="actions">
-        {canSpeak && (
-          <button
-            type="button"
-            className="action"
-            aria-pressed={speaking}
-            aria-label={speaking ? 'Dừng đọc' : 'Đọc to câu trả lời'}
-            onClick={() => (speaking ? onStopSpeaking() : onSpeak(id, speakableText(answer)))}
-          >
-            <Icon name={speaking ? 'stop' : 'speaker'} size={18} />
-            <span>{speaking ? 'Dừng' : 'Nghe'}</span>
-          </button>
-        )}
+        <button
+          type="button"
+          className={speech === 'error' ? 'action action-error-state' : 'action'}
+          aria-pressed={speech === 'playing'}
+          aria-busy={speech === 'loading'}
+          aria-label={SPEECH_ARIA[speech]}
+          onClick={() =>
+            speech === 'playing' || speech === 'loading'
+              ? onStopSpeaking()
+              : onSpeak(id, speakableText(answer))
+          }
+        >
+          <Icon
+            name={
+              speech === 'playing' || speech === 'loading'
+                ? 'stop'
+                : speech === 'error'
+                  ? 'alert'
+                  : 'speaker'
+            }
+            size={18}
+          />
+          <span>{SPEECH_LABEL[speech]}</span>
+        </button>
 
         <button
           type="button"
@@ -173,6 +201,12 @@ export function AnswerCard({ id, data, speaking, canSpeak, onSpeak, onStopSpeaki
           </button>
         )}
       </div>
+
+      {speech === 'error' && speechMessage && (
+        <p className="speech-note" role="status">
+          {speechMessage}
+        </p>
+      )}
 
       {showSources && (
         <ul className="sources">

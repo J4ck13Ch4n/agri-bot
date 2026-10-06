@@ -849,3 +849,21 @@ svg {
     display: none;
   }
 }
+
+/* Nút Nghe: đang tải giọng đọc / không đọc được. */
+.action[aria-busy='true'] {
+  border-color: var(--green-700);
+  background: var(--green-100);
+}
+
+.action-error-state {
+  border-color: var(--danger-line);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+}
+
+.speech-note {
+  margin: 8px 0 0;
+  font-size: 0.8235rem;
+  color: var(--danger-ink);
+}

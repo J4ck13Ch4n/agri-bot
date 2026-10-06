@@ -1,4 +1,4 @@
-"""Entry serverless cho Vercel: /chat /health /stats về đây.
+"""Entry serverless cho Vercel: /chat /health /stats /tts về đây.
 
 Giao diện (Vite + React) được build ra `public/`; Vercel phục vụ thư mục này làm
 file tĩnh. Nếu vì lý do nào đó request `/` vẫn tới đây thì hàm bên dưới phục vụ
@@ -22,7 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from backend.FastApiDev import app
 
 PREFIX = "/api/index"
-ENDPOINTS = {"chat": "/chat", "health": "/health", "stats": "/stats"}
+ENDPOINTS = {"chat": "/chat", "health": "/health", "stats": "/stats", "tts": "/tts"}
 PUBLIC = ROOT / "public"
 
 

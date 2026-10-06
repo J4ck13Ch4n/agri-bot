@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  limitForSpeech,
   parseInline,
+  SPEECH_MAX_CHARS,
   speakableText,
   stripCitations,
   stripIcons,
@@ -147,5 +149,28 @@ describe('toBlocks', () => {
 
   it('bỏ dòng trống', () => {
     expect(toBlocks('\n\nA\n\n\nB\n')).toHaveLength(2)
+  })
+})
+
+describe('limitForSpeech', () => {
+  it('giữ nguyên văn bản ngắn', () => {
+    expect(limitForSpeech('Xin chào bà con.')).toBe('Xin chào bà con.')
+  })
+
+  it('cắt ở cuối câu gần nhất khi quá dài', () => {
+    const text = `${'Câu đầu tiên khá dài. '.repeat(40)}${'x'.repeat(500)}`
+    const out = limitForSpeech(text, 300)
+    expect(out.length).toBeLessThanOrEqual(300)
+    expect(out.endsWith('.')).toBe(true)
+  })
+
+  it('không có dấu câu thì cắt ở khoảng trắng, không cắt giữa từ', () => {
+    const out = limitForSpeech('từ '.repeat(500), 100)
+    expect(out.length).toBeLessThanOrEqual(100)
+    expect(out.endsWith('từ')).toBe(true)
+  })
+
+  it('luôn nằm trong giới hạn của máy chủ', () => {
+    expect(limitForSpeech('a '.repeat(2000)).length).toBeLessThanOrEqual(SPEECH_MAX_CHARS)
   })
 })

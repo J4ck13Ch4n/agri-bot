@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { ApiError, fetchSpeech } from '../api'
+import { limitForSpeech } from '../text'
 
 interface RecognitionResultItem {
   transcript: string
@@ -88,29 +90,133 @@ export function useSpeechRecognition(onTranscript: (text: string) => void) {
   return { supported, listening, error, start, stop }
 }
 
-/** Đọc to bằng giọng tiếng Việt của trình duyệt. */
-export function useSpeechSynthesis() {
-  const supported = typeof window !== 'undefined' && 'speechSynthesis' in window
-  const [speakingId, setSpeakingId] = useState<string | null>(null)
+export type SpeechState = 'idle' | 'loading' | 'playing' | 'error'
 
-  useEffect(() => () => window.speechSynthesis?.cancel(), [])
+// WAV im lặng rất ngắn: phát ngay trong cú chạm để trình duyệt di động (nhất là
+// iPhone) cho phép phát tiếng sau khi tải xong âm thanh từ máy chủ.
+const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
+
+const ERROR_RESET_MS = 2500
+
+function hasBrowserVietnameseVoice(): boolean {
+  if (!('speechSynthesis' in window)) return false
+  return window.speechSynthesis.getVoices().some((v) => v.lang.toLowerCase().startsWith('vi'))
+}
+
+/**
+ * Đọc to bằng giọng tiếng Việt do máy chủ tạo (mp3), phát bằng thẻ audio.
+ * Nếu máy chủ lỗi mà máy có sẵn giọng tiếng Việt thì dùng giọng của trình duyệt.
+ * Âm thanh đã tải được giữ theo từng câu trả lời nên nghe lại không phải tải lại.
+ */
+export function useSpeechPlayback() {
+  const [active, setActive] = useState<{
+    id: string
+    state: Exclude<SpeechState, 'idle'>
+    message?: string
+  } | null>(null)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
+  const urls = useRef(new Map<string, string>())
+  // Mỗi lần bấm tăng một nhịp; kết quả bất đồng bộ của lần bấm cũ bị bỏ qua.
+  const run = useRef(0)
+
+  const halt = useCallback(() => {
+    run.current += 1
+    abortRef.current?.abort()
+    abortRef.current = null
+    const audio = audioRef.current
+    if (audio) {
+      audio.onended = null
+      audio.onerror = null
+      audio.pause()
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+  }, [])
 
   const stop = useCallback(() => {
-    window.speechSynthesis?.cancel()
-    setSpeakingId(null)
-  }, [])
+    halt()
+    setActive(null)
+  }, [halt])
 
-  const speak = useCallback((id: string, text: string) => {
-    if (!('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = 'vi-VN'
-    utterance.rate = 0.95
-    utterance.onend = () => setSpeakingId((cur) => (cur === id ? null : cur))
-    utterance.onerror = () => setSpeakingId((cur) => (cur === id ? null : cur))
-    setSpeakingId(id)
-    window.speechSynthesis.speak(utterance)
-  }, [])
+  useEffect(() => {
+    const cache = urls.current
+    return () => {
+      halt()
+      cache.forEach((url) => URL.revokeObjectURL(url))
+      cache.clear()
+    }
+  }, [halt])
 
-  return { supported, speakingId, speak, stop }
+  useEffect(() => {
+    if (active?.state !== 'error') return
+    const timer = window.setTimeout(() => setActive(null), ERROR_RESET_MS)
+    return () => window.clearTimeout(timer)
+  }, [active])
+
+  const speak = useCallback(
+    async (id: string, text: string) => {
+      halt()
+      const mine = run.current
+      const isCurrent = () => run.current === mine
+
+      const audio = audioRef.current ?? (audioRef.current = new Audio())
+      // Mở khóa phát tiếng ngay trong cú chạm, trước khi chờ mạng.
+      audio.src = SILENT_WAV
+      void audio.play().catch(() => undefined)
+      setActive({ id, state: 'loading' })
+
+      try {
+        let url = urls.current.get(id)
+        if (!url) {
+          const controller = new AbortController()
+          abortRef.current = controller
+          const blob = await fetchSpeech(limitForSpeech(text), controller.signal)
+          if (!isCurrent()) return
+          url = URL.createObjectURL(blob)
+          urls.current.set(id, url)
+        }
+        audio.onended = () => {
+          if (isCurrent()) setActive(null)
+        }
+        audio.onerror = () => {
+          if (isCurrent()) setActive({ id, state: 'error', message: 'Không phát được âm thanh.' })
+        }
+        audio.src = url
+        await audio.play()
+        if (isCurrent()) setActive({ id, state: 'playing' })
+      } catch (err) {
+        if (!isCurrent()) return
+        if (hasBrowserVietnameseVoice()) {
+          const utterance = new SpeechSynthesisUtterance(text)
+          utterance.lang = 'vi-VN'
+          utterance.rate = 0.95
+          utterance.onend = () => {
+            if (isCurrent()) setActive(null)
+          }
+          utterance.onerror = utterance.onend
+          window.speechSynthesis.speak(utterance)
+          setActive({ id, state: 'playing' })
+          return
+        }
+        setActive({
+          id,
+          state: 'error',
+          message: err instanceof ApiError ? err.message : 'Không đọc được. Vui lòng thử lại.',
+        })
+      }
+    },
+    [halt],
+  )
+
+  const stateOf = useCallback(
+    (id: string): SpeechState => (active?.id === id ? active.state : 'idle'),
+    [active],
+  )
+
+  const messageOf = useCallback(
+    (id: string): string | undefined => (active?.id === id ? active.message : undefined),
+    [active],
+  )
+
+  return { stateOf, messageOf, speak, stop }
 }

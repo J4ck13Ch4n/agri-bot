@@ -126,3 +126,20 @@ export const CONFIDENCE_LABEL: Record<Confidence, string> = {
 export function speakableText(text: string): string {
   return stripCitations(stripIcons(text)).replace(/\*\*/g, '')
 }
+
+/** Giới hạn độ dài gửi đi đọc (khớp giới hạn của máy chủ), ưu tiên cắt ở cuối câu. */
+export const SPEECH_MAX_CHARS = 1200
+
+export function limitForSpeech(text: string, max = SPEECH_MAX_CHARS): string {
+  if (text.length <= max) return text
+  const head = text.slice(0, max)
+  const lastStop = Math.max(
+    head.lastIndexOf('. '),
+    head.lastIndexOf('! '),
+    head.lastIndexOf('? '),
+    head.lastIndexOf('\n'),
+  )
+  if (lastStop >= max * 0.4) return head.slice(0, lastStop + 1).trim()
+  const lastSpace = head.lastIndexOf(' ')
+  return (lastSpace > 0 ? head.slice(0, lastSpace) : head).trim()
+}

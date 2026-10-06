@@ -8,16 +8,18 @@ POST /chat {question, session_id, user_type}
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import threading
 import time
 import uuid
-from collections import Counter
+from collections import Counter, OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -62,6 +64,9 @@ try:
 except ValueError:
     TRUST_PROXY_DEPTH = 1
 RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "30"))
+# Giọng đọc tốn tiền hơn chat nên có hạn mức riêng, thấp hơn.
+TTS_RATE_LIMIT_PER_MIN = int(os.environ.get("TTS_RATE_LIMIT_PER_MIN", "10"))
+TTS_MAX_CHARS = 1200
 _RATE_HITS: dict[str, list[float]] = {}
 
 
@@ -80,7 +85,7 @@ def _client_ip(request: Request) -> str:
 _LAST_PRUNE = 0.0
 
 
-def _rate_limited(ip: str) -> bool:
+def _rate_limited(ip: str, limit: int | None = None) -> bool:
     global _LAST_PRUNE
     now = time.monotonic()
     # Dọn entry hết hạn tối đa 10 giây/lần để khỏi quét cả bảng mỗi request.
@@ -101,13 +106,17 @@ def _rate_limited(ip: str) -> bool:
     hits = [t for t in _RATE_HITS.get(ip, []) if now - t < 60]
     hits.append(now)
     _RATE_HITS[ip] = hits
-    return len(hits) > RATE_LIMIT_PER_MIN
+    return len(hits) > (RATE_LIMIT_PER_MIN if limit is None else limit)
 
 
 class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     session_id: str | None = None
     user_type: str | None = None
+
+
+class TtsRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=TTS_MAX_CHARS)
 
 
 class Source(BaseModel):
@@ -220,6 +229,64 @@ def chat(req: ChatRequest, request: Request) -> dict:
         "session_id": session_id,
         "latency_ms": result["latency_ms"],
     }
+
+
+# Bộ nhớ đệm giọng đọc (trong tiến trình): nghe lại cùng một câu trả lời không
+# tốn thêm tiền API và không bị tính vào hạn mức.
+_TTS_CACHE: OrderedDict[str, bytes] = OrderedDict()
+_TTS_CACHE_MAX = 32
+_TTS_LOCK = threading.Lock()
+
+
+def _tts_cache_get(key: str) -> bytes | None:
+    with _TTS_LOCK:
+        audio = _TTS_CACHE.get(key)
+        if audio is not None:
+            _TTS_CACHE.move_to_end(key)
+        return audio
+
+
+def _tts_cache_put(key: str, audio: bytes) -> None:
+    with _TTS_LOCK:
+        _TTS_CACHE[key] = audio
+        _TTS_CACHE.move_to_end(key)
+        while len(_TTS_CACHE) > _TTS_CACHE_MAX:
+            _TTS_CACHE.popitem(last=False)
+
+
+@app.post("/tts")
+def tts(req: TtsRequest, request: Request) -> Response:
+    """Đọc to một đoạn văn tiếng Việt, trả về mp3."""
+    text = req.text.strip()
+    if not text:
+        raise HTTPException(status_code=422, detail="Không có nội dung để đọc.")
+    headers = {"Cache-Control": "private, max-age=3600"}
+    key = hashlib.sha256(text.encode()).hexdigest()
+
+    cached = _tts_cache_get(key)
+    if cached is not None:
+        return Response(content=cached, media_type="audio/mpeg", headers=headers)
+
+    if os.environ.get("MOCK_MODE", "") == "1" or not llm_client.configured():
+        raise HTTPException(status_code=503, detail="Máy chủ chưa bật giọng đọc.")
+    if _rate_limited(f"tts:{_client_ip(request)}", TTS_RATE_LIMIT_PER_MIN):
+        raise HTTPException(
+            status_code=429,
+            detail="Bạn bấm Nghe quá nhanh. Vui lòng chờ khoảng 1 phút rồi thử lại.",
+        )
+    try:
+        audio = llm_client.speech(text)
+    except llm_client.QuotaExceeded as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Giọng đọc đang quá tải. Vui lòng thử lại sau ít phút.",
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502, detail="Không tạo được giọng đọc. Vui lòng thử lại."
+        ) from exc
+    _tts_cache_put(key, audio)
+    return Response(content=audio, media_type="audio/mpeg", headers=headers)
 
 
 if __name__ == "__main__":

@@ -95,3 +95,40 @@ export async function askChat(
     signal?.removeEventListener('abort', onAbort)
   }
 }
+
+/** Xin máy chủ đọc to một đoạn văn tiếng Việt; trả về dữ liệu mp3. */
+export async function fetchSpeech(text: string, signal?: AbortSignal): Promise<Blob> {
+  const timeout = new AbortController()
+  const timer = window.setTimeout(() => timeout.abort(), TIMEOUT_MS)
+  const onAbort = () => timeout.abort()
+  signal?.addEventListener('abort', onAbort)
+
+  try {
+    const res = await fetch(`${apiBase()}/tts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+      signal: timeout.signal,
+    })
+    if (!res.ok) {
+      const body: unknown = await res.json().catch(() => null)
+      throw new ApiError(
+        detailOf(body) ?? `Không tạo được giọng đọc (mã ${res.status}).`,
+        res.status,
+      )
+    }
+    const blob = await res.blob()
+    if (blob.size === 0) throw new ApiError('Giọng đọc trả về rỗng. Vui lòng thử lại.')
+    return blob
+  } catch (err) {
+    if (err instanceof ApiError) throw err
+    if (signal?.aborted) throw err
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new ApiError('Giọng đọc phản hồi quá lâu. Vui lòng thử lại.')
+    }
+    throw new ApiError('Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.')
+  } finally {
+    window.clearTimeout(timer)
+    signal?.removeEventListener('abort', onAbort)
+  }
+}
