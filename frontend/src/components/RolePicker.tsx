@@ -2,10 +2,12 @@ import { ROLES, type RoleKey } from '../roles'
 import { Icon } from './Icon'
 
 interface Props {
+  /** Vai trò đang dùng (nếu có) để đánh dấu khi người dùng mở lại màn chọn. */
+  current?: RoleKey | null
   onPick: (key: RoleKey) => void
 }
 
-export function RolePicker({ onPick }: Props) {
+export function RolePicker({ current = null, onPick }: Props) {
   return (
     <section className="picker" aria-labelledby="picker-title">
       <h2 id="picker-title">Bạn là ai?</h2>
@@ -15,7 +17,10 @@ export function RolePicker({ onPick }: Props) {
           <button
             key={role.key}
             type="button"
-            className={role.wide ? 'role role-wide' : 'role'}
+            className={[role.wide ? 'role role-wide' : 'role', current === role.key ? 'role-current' : '']
+              .filter(Boolean)
+              .join(' ')}
+            aria-current={current === role.key ? 'true' : undefined}
             onClick={() => onPick(role.key)}
           >
             <span className="role-icon">
@@ -36,7 +41,7 @@ export function RolePicker({ onPick }: Props) {
         </summary>
         <p>
           Không cần đăng nhập, không lưu họ tên hay số điện thoại. Xin đừng nhập thông tin cá nhân
-          vào ô chat. Câu hỏi được gửi tới mô hình AI qua nhà cung cấp API để tạo câu trả lời. Khi
+          vào ô chat. Câu hỏi được gửi tới mô hình AI qua nhà cung cấp API để tạo câu trả lời. Máy chỉ nhớ vai trò và cỡ chữ bạn chọn. Khi
           dùng micro, giọng nói được trình duyệt (Chrome) gửi tới Google để nhận dạng. Dữ liệu trả
           lời đang là bản demo chờ thẩm định chuyên môn; thông tin chỉ mang tính tham khảo, hãy hỏi
           cán bộ khuyến nông/kiểm lâm trước khi áp dụng.

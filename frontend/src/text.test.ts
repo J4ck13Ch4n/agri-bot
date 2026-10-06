@@ -5,6 +5,7 @@ import {
   stripCitations,
   stripIcons,
   stripTrailingAdvisory,
+  toBlocks,
   toLines,
 } from './text'
 
@@ -117,5 +118,34 @@ describe('stripTrailingAdvisory', () => {
   it('không bao giờ làm câu trả lời rỗng', () => {
     const only = 'Hãy tham vấn chuyên gia trước khi áp dụng.'
     expect(stripTrailingAdvisory(only)).toBe(only)
+  })
+})
+
+describe('toBlocks', () => {
+  it('gom các dòng đánh số thành danh sách các bước', () => {
+    const blocks = toBlocks('Bà con làm như sau:\n1. Bón lót\n2. Bón thúc\n3. Bón đón đòng\nLưu ý thêm.')
+    expect(blocks.map((b) => b.kind)).toEqual(['p', 'ol', 'p'])
+    const list = blocks[1]
+    expect(list && list.kind === 'ol' ? list.items.length : 0).toBe(3)
+  })
+
+  it('nhận gạch đầu dòng và giữ chữ đậm trong mục', () => {
+    const blocks = toBlocks('- **Lân**: bón lót\n- Đạm: chia lần')
+    expect(blocks).toHaveLength(1)
+    const list = blocks[0]
+    expect(list && list.kind === 'ul' ? list.items[0]?.[0]?.bold : null).toBe(true)
+  })
+
+  it('không nhầm số thập phân hay năm với số thứ tự', () => {
+    expect(toBlocks('2,5 kg mỗi sào').map((b) => b.kind)).toEqual(['p'])
+    expect(toBlocks('2024. Vụ mùa tốt').map((b) => b.kind)).toEqual(['p'])
+  })
+
+  it('danh sách bị ngắt bởi đoạn văn thì tách thành hai danh sách', () => {
+    expect(toBlocks('1. A\nGhi chú\n2. B').map((b) => b.kind)).toEqual(['ol', 'p', 'ol'])
+  })
+
+  it('bỏ dòng trống', () => {
+    expect(toBlocks('\n\nA\n\n\nB\n')).toHaveLength(2)
   })
 })

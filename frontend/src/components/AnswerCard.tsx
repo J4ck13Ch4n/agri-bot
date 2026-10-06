@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ChatResponse } from '../api'
 import {
   CONFIDENCE_LABEL,
@@ -6,7 +6,8 @@ import {
   stripCitations,
   stripIcons,
   stripTrailingAdvisory,
-  toLines,
+  toBlocks,
+  type Span,
 } from '../text'
 import { Icon } from './Icon'
 
@@ -18,6 +19,9 @@ interface Props {
   onSpeak: (id: string, text: string) => void
   onStopSpeaking: () => void
 }
+
+// Câu trả lời dài hơn ngưỡng này (đơn vị em) sẽ tự thu gọn kèm nút "Xem tiếp".
+const COLLAPSE_EM = 40
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -37,15 +41,40 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+function Inline({ spans }: { spans: Span[] }) {
+  return (
+    <>
+      {spans.map((span, i) => (span.bold ? <b key={i}>{span.text}</b> : span.text))}
+    </>
+  )
+}
+
 export function AnswerCard({ id, data, speaking, canSpeak, onSpeak, onStopSpeaking }: Props) {
   const [showSources, setShowSources] = useState(false)
   const [copy, setCopy] = useState<'idle' | 'ok' | 'fail'>('idle')
+  const [canCollapse, setCanCollapse] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  const answerRef = useRef<HTMLDivElement>(null)
 
   const warning = stripIcons(data.warning ?? '')
   const cleaned = stripCitations(stripIcons(data.answer))
   // Đã có khung cảnh báo bên dưới thì bỏ câu nhắc tham vấn lặp ở cuối câu trả lời.
   const answer = warning ? stripTrailingAdvisory(cleaned) : cleaned
+  const blocks = toBlocks(answer)
   const sources = data.sources
+
+  // Đo chiều cao tự nhiên của câu trả lời để biết có cần thu gọn không.
+  useLayoutEffect(() => {
+    const el = answerRef.current
+    if (!el) return
+    const measure = () => {
+      const fontSize = parseFloat(getComputedStyle(el).fontSize) || 17
+      setCanCollapse(el.scrollHeight > COLLAPSE_EM * fontSize + 8)
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [answer])
 
   useEffect(() => {
     if (copy === 'idle') return
@@ -53,16 +82,50 @@ export function AnswerCard({ id, data, speaking, canSpeak, onSpeak, onStopSpeaki
     return () => window.clearTimeout(timer)
   }, [copy])
 
+  const collapsed = canCollapse && !expanded
+
   return (
     <div className="bubble bubble-ai" data-mid={id}>
-      <div className="answer">
-        {toLines(answer).map((spans, i) => (
-          // Các dòng chỉ đổi khi cả câu trả lời đổi, nên dùng chỉ số làm key là an toàn.
-          <p key={i} className={spans.length === 0 ? 'answer-gap' : undefined}>
-            {spans.map((span, j) => (span.bold ? <b key={j}>{span.text}</b> : span.text))}
-          </p>
-        ))}
+      <div
+        ref={answerRef}
+        className={collapsed ? 'answer answer-collapsed' : 'answer'}
+        id={`answer-${id}`}
+      >
+        {blocks.map((block, i) => {
+          if (block.kind === 'p') {
+            return (
+              <p key={i}>
+                <Inline spans={block.spans} />
+              </p>
+            )
+          }
+          const List = block.kind === 'ol' ? 'ol' : 'ul'
+          return (
+            <List key={i} className={block.kind === 'ol' ? 'steps' : 'points'}>
+              {block.items.map((item, j) => (
+                <li key={j}>
+                  <span>
+                    <Inline spans={item} />
+                  </span>
+                </li>
+              ))}
+            </List>
+          )
+        })}
       </div>
+
+      {canCollapse && (
+        <button
+          type="button"
+          className="more"
+          aria-expanded={expanded}
+          aria-controls={`answer-${id}`}
+          onClick={() => setExpanded((v) => !v)}
+        >
+          <span>{expanded ? 'Thu gọn' : 'Xem tiếp'}</span>
+          <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={18} />
+        </button>
+      )}
 
       {warning && (
         <p className="warning" role="note">

@@ -191,5 +191,8 @@ def answer_system_prompt(user_type: str | None) -> str:
         "Bạn là trợ lý Nông Lâm AI Quảng Trị. Chỉ trả lời dựa trên tài liệu được cấp, "
         "ghi rõ nguồn. Không bịa liều lượng. Không tự thêm câu nhắc tham vấn chuyên gia "
         "hay lưu ý chung ở cuối vì hệ thống đã hiển thị cảnh báo riêng. "
+        "Trình bày để đọc trên điện thoại: câu ngắn, mở đầu bằng một câu trả lời trực tiếp; "
+        "nếu có từ hai bước trở lên thì đánh số 1., 2., 3. mỗi bước một dòng; "
+        "in đậm từ khóa chính bằng **như vậy**. "
         f"Phong cách theo vai trò ({user_type}): {style}"
     )

@@ -83,6 +83,39 @@ export function toLines(text: string): Span[][] {
   return text.split('\n').map(parseInline)
 }
 
+export type Block =
+  | { kind: 'p'; spans: Span[] }
+  | { kind: 'ol' | 'ul'; items: Span[][] }
+
+const ORDERED_RE = /^\s*\d{1,2}[.)]\s+(.+)$/
+const BULLET_RE = /^\s*[-•*]\s+(.+)$/
+
+/**
+ * Gom các dòng "1. ...", "2. ..." thành danh sách các bước và "- ..." thành gạch đầu
+ * dòng để đọc lướt trên điện thoại; dòng khác là đoạn văn, dòng trống bị bỏ.
+ */
+export function toBlocks(text: string): Block[] {
+  const blocks: Block[] = []
+  for (const raw of text.split('\n')) {
+    const line = raw.trimEnd()
+    if (line.trim() === '') continue
+
+    const ordered = ORDERED_RE.exec(line)
+    const bullet = ordered ? null : BULLET_RE.exec(line)
+    const kind = ordered ? 'ol' : bullet ? 'ul' : null
+    const content = ordered?.[1] ?? bullet?.[1]
+
+    if (kind && content !== undefined) {
+      const last = blocks[blocks.length - 1]
+      if (last && last.kind === kind) last.items.push(parseInline(content))
+      else blocks.push({ kind, items: [parseInline(content)] })
+    } else {
+      blocks.push({ kind: 'p', spans: parseInline(line.trim()) })
+    }
+  }
+  return blocks
+}
+
 export const CONFIDENCE_LABEL: Record<Confidence, string> = {
   cao: 'Tin cậy cao',
   trung_binh: 'Tin cậy vừa',

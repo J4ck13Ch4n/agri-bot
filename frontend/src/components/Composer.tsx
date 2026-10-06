@@ -14,6 +14,8 @@ interface Props {
   listening: boolean
   micError: string | null
   onMicToggle: () => void
+  /** Làm nổi nút Gửi (ví dụ sau khi người dùng vừa nói xong). */
+  highlightSend?: boolean
 }
 
 export function Composer({
@@ -25,6 +27,7 @@ export function Composer({
   listening,
   micError,
   onMicToggle,
+  highlightSend = false,
 }: Props) {
   const area = useRef<HTMLTextAreaElement>(null)
 
@@ -85,7 +88,12 @@ export function Composer({
           onKeyDown={onKeyDown}
         />
 
-        <button type="submit" className="btn btn-send" disabled={!canSend} aria-label="Gửi câu hỏi">
+        <button
+          type="submit"
+          className={highlightSend ? 'btn btn-send btn-send-ready' : 'btn btn-send'}
+          disabled={!canSend}
+          aria-label="Gửi câu hỏi"
+        >
           <Icon name="send" size={22} />
         </button>
       </div>

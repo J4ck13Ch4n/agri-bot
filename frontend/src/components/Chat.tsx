@@ -13,6 +13,9 @@ type Message =
   | { id: string; kind: 'answer'; data: ChatResponse }
   | { id: string; kind: 'error'; text: string; question: string }
 
+// Sau chừng này mili giây vẫn chưa có câu trả lời thì báo để người dùng yên tâm.
+const SLOW_AFTER_MS = 8000
+
 function newSessionId(): string {
   return typeof crypto.randomUUID === 'function'
     ? crypto.randomUUID()
@@ -29,6 +32,8 @@ export function Chat({ role }: Props) {
   ])
   const [draft, setDraft] = useState('')
   const [loading, setLoading] = useState(false)
+  const [slow, setSlow] = useState(false)
+  const [voiceDraft, setVoiceDraft] = useState(false)
 
   const session = useRef(newSessionId())
   const counter = useRef(0)
@@ -39,14 +44,23 @@ export function Chat({ role }: Props) {
 
   const nextId = () => `m${(counter.current += 1)}`
 
-  const onTranscript = useCallback(
-    (text: string) => setDraft(`${voiceBase.current} ${text}`.trim()),
-    [],
-  )
+  const onTranscript = useCallback((text: string) => {
+    setDraft(`${voiceBase.current} ${text}`.trim())
+    setVoiceDraft(true)
+  }, [])
   const mic = useSpeechRecognition(onTranscript)
   const tts = useSpeechSynthesis()
 
   useEffect(() => () => pending.current?.abort(), [])
+
+  useEffect(() => {
+    if (!loading) {
+      setSlow(false)
+      return
+    }
+    const timer = window.setTimeout(() => setSlow(true), SLOW_AFTER_MS)
+    return () => window.clearTimeout(timer)
+  }, [loading])
 
   // Câu trả lời mới: cuộn tới ĐẦU câu trả lời để đọc từ trên xuống.
   // Các trường hợp khác (câu hỏi, đang soạn, lỗi): cuộn xuống cuối.
@@ -69,6 +83,7 @@ export function Chat({ role }: Props) {
       tts.stop()
       setMessages((prev) => [...prev, { id: nextId(), kind: 'user', text: question }])
       setDraft('')
+      setVoiceDraft(false)
       setLoading(true)
 
       const controller = new AbortController()
@@ -98,23 +113,14 @@ export function Chat({ role }: Props) {
     mic.start()
   }
 
+  const asked = new Set(messages.flatMap((m) => (m.kind === 'user' ? [m.text] : [])))
+  const isFresh = asked.size === 0
+  // Sau câu hỏi đầu tiên, chỉ gợi ý tiếp những câu chưa hỏi, và chỉ khi ô nhập đang trống.
+  const followups = role.suggestions.filter((s) => !asked.has(s))
+  const showFollowups = !isFresh && !loading && draft.trim() === '' && followups.length > 0
+
   return (
     <section className="chat" aria-label="Khung trò chuyện">
-      <div className="suggest" role="list">
-        {role.suggestions.map((s) => (
-          <button
-            key={s}
-            type="button"
-            role="listitem"
-            className="suggest-chip"
-            disabled={loading}
-            onClick={() => void send(s)}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
-
       <div className="messages" role="log" aria-live="polite" ref={list}>
         {messages.map((m) => {
           switch (m.kind) {
@@ -163,31 +169,70 @@ export function Chat({ role }: Props) {
           }
         })}
 
+        {isFresh && (
+          <div className="starters">
+            <p className="starters-title">Hỏi nhanh</p>
+            {role.suggestions.map((s) => (
+              <button
+                key={s}
+                type="button"
+                className="starter"
+                disabled={loading}
+                onClick={() => void send(s)}
+              >
+                <span>{s}</span>
+                <Icon name="chevron-right" size={20} />
+              </button>
+            ))}
+          </div>
+        )}
+
         {loading && (
           <div
             className="bubble bubble-ai bubble-loading"
             role="status"
-            aria-label="Đang soạn câu trả lời"
+            aria-label={slow ? 'Vẫn đang soạn, xin chờ thêm' : 'Đang soạn câu trả lời'}
           >
             <span className="dots" aria-hidden="true">
               <i />
               <i />
               <i />
             </span>
+            {slow && <span className="loading-note">Vẫn đang soạn, xin chờ thêm chút...</span>}
           </div>
         )}
         <div ref={bottom} />
       </div>
 
+      {showFollowups && (
+        <div className="followups" role="list" aria-label="Gợi ý hỏi tiếp">
+          {followups.map((s) => (
+            <button
+              key={s}
+              type="button"
+              role="listitem"
+              className="suggest-chip"
+              onClick={() => void send(s)}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+
       <Composer
         value={draft}
-        onChange={setDraft}
+        onChange={(value) => {
+          setDraft(value)
+          setVoiceDraft(false)
+        }}
         onSend={() => void send(draft)}
         busy={loading}
         micSupported={mic.supported}
         listening={mic.listening}
         micError={mic.error}
         onMicToggle={toggleMic}
+        highlightSend={voiceDraft && !mic.listening && draft.trim() !== ''}
       />
     </section>
   )
