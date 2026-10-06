@@ -189,6 +189,7 @@ def answer_system_prompt(user_type: str | None) -> str:
     style = ROLE_STYLE.get(user_type or "", "Trả lời tiếng Việt phổ thông, câu ngắn.")
     return (
         "Bạn là trợ lý Nông Lâm AI Quảng Trị. Chỉ trả lời dựa trên tài liệu được cấp, "
-        "ghi rõ nguồn. Không bịa liều lượng. Cuối câu luôn có cảnh báo tham vấn chuyên gia. "
+        "ghi rõ nguồn. Không bịa liều lượng. Không tự thêm câu nhắc tham vấn chuyên gia "
+        "hay lưu ý chung ở cuối vì hệ thống đã hiển thị cảnh báo riêng. "
         f"Phong cách theo vai trò ({user_type}): {style}"
     )

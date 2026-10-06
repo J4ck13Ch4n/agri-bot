@@ -1,5 +1,12 @@
 import type { ChatResponse } from '../api'
-import { CONFIDENCE_LABEL, speakableText, stripCitations, stripIcons, toLines } from '../text'
+import {
+  CONFIDENCE_LABEL,
+  speakableText,
+  stripCitations,
+  stripIcons,
+  stripTrailingAdvisory,
+  toLines,
+} from '../text'
 
 interface Props {
   id: string
@@ -11,8 +18,10 @@ interface Props {
 }
 
 export function AnswerCard({ id, data, speaking, canSpeak, onSpeak, onStopSpeaking }: Props) {
-  const answer = stripCitations(stripIcons(data.answer))
   const warning = stripIcons(data.warning ?? '')
+  const cleaned = stripCitations(stripIcons(data.answer))
+  // Đã có khung cảnh báo bên dưới thì bỏ câu nhắc tham vấn lặp ở cuối câu trả lời.
+  const answer = warning ? stripTrailingAdvisory(cleaned) : cleaned
 
   return (
     <div className="bubble bubble-ai" data-mid={id}>
@@ -54,7 +63,7 @@ export function AnswerCard({ id, data, speaking, canSpeak, onSpeak, onStopSpeaki
         <button
           type="button"
           className="chip-button"
-          onClick={() => (speaking ? onStopSpeaking() : onSpeak(id, speakableText(data.answer)))}
+          onClick={() => (speaking ? onStopSpeaking() : onSpeak(id, speakableText(answer)))}
         >
           {speaking ? 'Dừng đọc' : 'Đọc to'}
         </button>

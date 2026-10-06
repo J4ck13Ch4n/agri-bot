@@ -22,6 +22,42 @@ export function stripCitations(text: string): string {
     .trim()
 }
 
+const ADVISORY_RE = /(tham vấn|hỏi ý kiến|liên hệ)[^.!?\n]*(chuyên gia|cán bộ)/i
+
+function isAdvisory(sentence: string): boolean {
+  return sentence.length <= 180 && !/\d/.test(sentence) && ADVISORY_RE.test(sentence)
+}
+
+/**
+ * Bỏ câu nhắc "hãy tham vấn chuyên gia" ở cuối câu trả lời. Giao diện đã có khung
+ * cảnh báo riêng nên LLM thêm vào sẽ bị lặp. Chỉ bỏ các câu ở CUỐI, ngắn, không có số,
+ * và không bao giờ làm câu trả lời rỗng.
+ */
+export function stripTrailingAdvisory(text: string): string {
+  const lines = text.split('\n')
+  let end = lines.length
+  while (end > 0 && lines[end - 1]?.trim() === '') end -= 1
+
+  while (end > 0) {
+    const line = lines[end - 1] ?? ''
+    // Tách sau . ! ? và cả sau ")" để không nuốt nhầm phần "(Nguồn: ...)" đứng trước.
+    const sentences = line.split(/(?<=[.!?)])\s+/)
+    let kept = sentences.length
+    while (kept > 0 && isAdvisory(sentences[kept - 1] ?? '')) kept -= 1
+    if (kept === sentences.length) break
+    if (kept > 0) {
+      lines[end - 1] = sentences.slice(0, kept).join(' ')
+      break
+    }
+    // Cả dòng là câu nhắc: bỏ dòng, rồi xét tiếp dòng phía trên.
+    end -= 1
+    while (end > 0 && lines[end - 1]?.trim() === '') end -= 1
+  }
+
+  const result = lines.slice(0, end).join('\n').trim()
+  return result === '' ? text : result
+}
+
 export interface Span {
   text: string
   bold: boolean

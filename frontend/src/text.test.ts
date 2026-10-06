@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { parseInline, speakableText, stripCitations, stripIcons, toLines } from './text'
+import {
+  parseInline,
+  speakableText,
+  stripCitations,
+  stripIcons,
+  stripTrailingAdvisory,
+  toLines,
+} from './text'
 
 describe('stripIcons', () => {
   it('bỏ emoji nhưng giữ tiếng Việt, dấu câu và ký hiệu thường', () => {
@@ -76,5 +83,39 @@ describe('stripCitations', () => {
     expect(speakableText('**Bón lót** [nong-lua-bon-phan-03] trước khi gieo')).toBe(
       'Bón lót trước khi gieo',
     )
+  })
+})
+
+describe('stripTrailingAdvisory', () => {
+  it('bỏ đoạn nhắc tham vấn nằm riêng ở cuối', () => {
+    expect(
+      stripTrailingAdvisory(
+        'Bón lót toàn bộ lân.\n\nXin lưu ý, bà con nên tham vấn chuyên gia để có thêm thông tin chi tiết và chính xác!',
+      ),
+    ).toBe('Bón lót toàn bộ lân.')
+  })
+
+  it('chỉ bỏ câu nhắc ở cuối cùng dòng, giữ phần nội dung phía trước', () => {
+    expect(
+      stripTrailingAdvisory('Nên trồng đầu mùa mưa. (Nguồn: Kiểm lâm) Hãy tham vấn chuyên gia khi cần nhé!'),
+    ).toBe('Nên trồng đầu mùa mưa. (Nguồn: Kiểm lâm)')
+  })
+
+  it('bỏ nhiều dòng nhắc liên tiếp ở cuối', () => {
+    expect(
+      stripTrailingAdvisory('Tưới sáng sớm.\n\nLưu ý: Bạn nên tham vấn chuyên gia.\nNhớ hỏi ý kiến cán bộ khuyến nông nhé!'),
+    ).toBe('Tưới sáng sớm.')
+  })
+
+  it('không bỏ thông tin liên hệ có số hoặc nhắc nằm giữa bài', () => {
+    const withNumber = 'Thấy khói thì liên hệ cán bộ kiểm lâm theo số 112 ngay.'
+    expect(stripTrailingAdvisory(withNumber)).toBe(withNumber)
+    const middle = 'Hãy tham vấn chuyên gia về liều lượng.\nSau đó bón lót.'
+    expect(stripTrailingAdvisory(middle)).toBe(middle)
+  })
+
+  it('không bao giờ làm câu trả lời rỗng', () => {
+    const only = 'Hãy tham vấn chuyên gia trước khi áp dụng.'
+    expect(stripTrailingAdvisory(only)).toBe(only)
   })
 })
