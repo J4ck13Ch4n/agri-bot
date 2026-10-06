@@ -23,7 +23,7 @@ cd frontend
 npm install
 npm run dev          # http://localhost:5173, tự proxy /chat /health /stats sang :8000
 npm test             # unit test phần xử lý văn bản
-npm run build        # typecheck + build ra public/ (Vercel phục vụ thư mục này)
+npm run build        # typecheck + build ra public/ — NHỚ commit thư mục này sau khi sửa giao diện
 ```
 
 Backend chạy cổng khác: `VITE_DEV_API=http://127.0.0.1:8001 npm run dev`.
@@ -68,10 +68,13 @@ api/index.py             # entry serverless Vercel cho API
 
 ## Deploy Vercel
 
-Chuẩn bị sẵn: `vercel.json` build giao diện (`cd frontend && npm ci &&
-npm run build`) và phục vụ `public/` ở `/`; API `/chat|/health|/stats`
--> `api/index.py` (tự bóc prefix `/api/index` nếu Vercel chuyển path đã
-rewrite), log về `/tmp` khi `VERCEL=1`, giao diện tự gọi API cùng origin.
+Giao diện được build sẵn vào `public/` và **commit cùng repo** (Vercel không
+chạy bước build cho dự án Python, nên sửa giao diện xong phải chạy
+`npm run build` trong `frontend/` rồi commit `public/`). Vercel phục vụ
+`public/` ở `/`; `api/index.py` cũng có đường dự phòng phục vụ thư mục này.
+API `/chat|/health|/stats` -> `api/index.py` (tự bóc prefix `/api/index`
+nếu Vercel chuyển path đã rewrite), log về `/tmp` khi `VERCEL=1`, giao
+diện tự gọi API cùng origin.
 
 ```bash
 git push origin main   # repo này đã git init + commit sẵn
