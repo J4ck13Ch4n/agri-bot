@@ -1,3 +1,19 @@
+[project]
+name = "nonglam-ai"
+version = "2.1.0"
+description = "Chatbot AI nông-lam nghiep & STEM Quang Tri"
+requires-python = ">=3.10"
+# Giữ đồng bộ với requirements.txt (Vercel đọc bảng này qua uv).
+dependencies = [
+  "fastapi==0.142.2",
+  "uvicorn==0.54.0",
+  "pydantic==2.13.5",
+  "python-dotenv==1.2.4",
+  "httpx==0.28.1",
+  "pytest==9.1.1",
+  "ruff==0.16.10",
+]
+
 [tool.ruff.lint]
 # Tên file giữ nguyên theo template NongTriAI (PRD §7, §11.2):
 # FastApiDev.py, VietnameseEmbedding.py, NongtriPrompt.py, ...
