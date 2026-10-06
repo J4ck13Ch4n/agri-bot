@@ -4,3 +4,5 @@ backend/logs/
 __pycache__/
 .venv/
 *.pyc
+frontend/node_modules
+public

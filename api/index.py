@@ -1,4 +1,8 @@
-"""Entry serverless cho Vercel: /chat /health /stats / về đây.
+"""Entry serverless cho Vercel: /chat /health /stats về đây.
+
+Giao diện (Vite + React) được build ra `public/`; Vercel phục vụ thư mục này làm
+file tĩnh. Nếu vì lý do nào đó request `/` vẫn tới đây thì hàm bên dưới phục vụ
+`public/index.html` và `/assets/*` để trang không bao giờ trắng.
 
 Vercel rewrite chuyển request bằng destination path nên FastAPI chỉ thấy
 `/api/index` (+ query `endpoint=`); middleware dựng lại path gốc từ đó.
@@ -13,11 +17,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from backend.FastApiDev import app
 
 PREFIX = "/api/index"
-ENDPOINTS = {"chat": "/chat", "health": "/health", "stats": "/stats", "root": "/"}
+ENDPOINTS = {"chat": "/chat", "health": "/health", "stats": "/stats"}
+PUBLIC = ROOT / "public"
 
 
 @app.middleware("http")
@@ -33,6 +39,10 @@ async def restore_rewritten_path(request, call_next):
     return await call_next(request)
 
 
-@app.get("/")
-def serve_frontend():
-    return FileResponse(ROOT / "frontend" / "index.html", media_type="text/html")
+if (PUBLIC / "index.html").exists():
+    if (PUBLIC / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=PUBLIC / "assets"), name="assets")
+
+    @app.get("/", include_in_schema=False)
+    def serve_frontend():
+        return FileResponse(PUBLIC / "index.html", media_type="text/html")
