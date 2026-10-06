@@ -1,0 +1,36 @@
+# Hook registry for speckit commands.
+# Each speckit command (.opencode/commands/speckit.*.md) checks this file for
+# hooks.before_<command> / hooks.after_<command> arrays before/after its own steps.
+#
+# Hook entry shape:
+#   - extension: string        # display name
+#     command: string          # slash command to invoke, e.g. speckit.checklist
+#     description: string
+#     prompt: string           # prompt text passed to the command when optional
+#     enabled: true|false      # default true if omitted
+#     optional: true|false     # true = suggest only; false = auto-run and block
+#     condition: string        # optional guard expression, evaluated by HookExecutor
+#
+# Hook cho dự án Nông Lâm AI — tất cả optional (chỉ gợi ý, không tự chạy/chặn).
+hooks:
+  after_specify:
+    - extension: nonglam-quality
+      command: speckit.clarify
+      description: Làm rõ các điểm mơ hồ trong spec trước khi lập plan
+      prompt: Làm rõ vai trò người dùng, nguồn dữ liệu và yêu cầu an toàn còn mơ hồ
+      enabled: true
+      optional: true
+  after_plan:
+    - extension: nonglam-quality
+      command: speckit.checklist
+      description: Checklist an toàn, quyền riêng tư và bám nguồn theo constitution
+      prompt: Tạo checklist về an toàn người dùng (thuốc BVTV cấm, liều lượng, thí nghiệm học sinh), bám nguồn, quyền riêng tư (Nghị định 13/2023) và khả năng dùng trên mobile
+      enabled: true
+      optional: true
+  after_tasks:
+    - extension: nonglam-quality
+      command: speckit.analyze
+      description: Kiểm tra spec, plan, tasks nhất quán với nhau và với constitution
+      prompt: Phân tích độ nhất quán giữa spec, plan, tasks và constitution
+      enabled: true
+      optional: true

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "nong-lua-dong-xuan-01",
+    "title": "Lịch thời vụ lúa Đông Xuân ở Quảng Trị",
+    "content": "Vụ lúa Đông Xuân ở Quảng Trị thường gieo sạ từ giữa tháng 12 đến giữa tháng 1 dương lịch, thu hoạch vào tháng 4 đến đầu tháng 5. Nên chọn giống ngắn ngày, chịu rét đầu vụ như Khang Dân 18, HT1, Bắc Thịnh. Mật độ gieo sạ khoảng 80 đến 100 kg giống cho một hecta khi sạ thẳng. Cần làm đất kỹ, bón lót phân chuồng hoai và lân trước khi gieo. Theo dõi dự báo rét đậm của địa phương để điều chỉnh lịch xuống giống, tránh mạ non gặp rét dưới 15 độ C.",
+    "source": "Trung tâm Khuyến nông Quảng Trị — Lịch thời vụ vụ Đông Xuân",
+    "confidence": "cao",
+    "domain": "nong",
+    "crop": "lúa",
+    "updated_at": "2025-12-01"
+  },
+  {
+    "id": "nong-lua-he-thu-02",
+    "title": "Lịch thời vụ lúa Hè Thu ở Quảng Trị",
+    "content": "Vụ Hè Thu ở Quảng Trị gieo sạ từ cuối tháng 4 đến giữa tháng 5, thu hoạch tháng 8. Ưu tiên giống ngắn ngày chịu hạn, chống đổ ngã. Làm đất ngay sau thu hoạch Đông Xuân để giữ ẩm và cắt nguồn sâu bệnh. Chủ động tiêu úng đầu vụ và tưới giữ ẩm cuối vụ khi nắng nóng. Không gieo quá muộn vì dễ gặp bão lũ cuối vụ ở miền Trung.",
+    "source": "Trung tâm Khuyến nông Quảng Trị — Lịch thời vụ vụ Hè Thu",
+    "confidence": "cao",
+    "domain": "nong",
+    "crop": "lúa",
+    "updated_at": "2025-04-01"
+  },
+  {
+    "id": "nong-lua-bon-phan-03",
+    "title": "Bón phân cân đối cho lúa",
+    "content": "Nguyên tắc bón phân cân đối cho lúa là bón đủ đạm, lân, kali theo từng giai đoạn: bón lót toàn bộ lân và phân chuồng hoai, bón thúc đạm và kali làm hai đến ba lần (đẻ nhánh, làm đòng). Bón đón đòng khi lúa bắt đầu phân hóa đòng giúp tăng số hạt chắc. Không bón thừa đạm vì gây lốp đổ, sâu bệnh. Kết hợp ghi chép nhật ký đồng ruộng để điều chỉnh vụ sau. Liều lượng cụ thể phải theo hướng dẫn trên bao bì và cán bộ khuyến nông địa phương.",
+    "source": "Trung tâm Khuyến nông Quốc gia — Quy trình thâm canh lúa",
+    "confidence": "trung_binh",
+    "domain": "nong",
+    "crop": "lúa",
+    "updated_at": "2025-03-15"
+  },
+  {
+    "id": "nong-ho-tieu-vang-la-04",
+    "title": "Hồ tiêu bị vàng lá: nguyên nhân và xử lý",
+    "content": "Hồ tiêu vàng lá thường do ba nhóm nguyên nhân: úng nước thối rễ sau mưa lớn, thiếu dinh dưỡng (đạm, magie), hoặc tuyến trùng và nấm rễ. Cần kiểm tra thoát nước trước: khơi rãnh, không để nước đọng quanh gốc quá một ngày. Bổ sung phân hữu cơ hoai và tủ gốc bằng rơm rạ mùa khô. Trường hợp rễ thối lan rộng hoặc cây chết nhanh, mang mẫu ra trạm bảo vệ thực vật để chẩn đoán, không tự ý đổ thuốc trừ sâu vào gốc.",
+    "source": "Viện Khoa học Kỹ thuật Nông nghiệp Duyên hải Nam Trung Bộ — Kỹ thuật hồ tiêu",
+    "confidence": "cao",
+    "domain": "nong",
+    "crop": "hồ tiêu",
+    "updated_at": "2025-06-01"
+  },
+  {
+    "id": "nong-ho-tieu-cham-soc-05",
+    "title": "Chăm sóc hồ tiêu mùa mưa",
+    "content": "Mùa mưa cần tỉa cành tạo tán thông thoáng cho vườn tiêu để giảm bệnh thán thư và đốm lá. Bón phân hữu cơ kết hợp vôi bột cải tạo đất chua theo chỉ dẫn. Dùng trụ sống hoặc trụ bê tông chắc chắn, buộc dây mềm tránh siết thân. Tủ gốc vừa phải, không vun đất cao quá cổ rễ. Thăm vườn định kỳ sau mỗi đợt mưa lớn để phát hiện cây bệnh sớm và cách ly.",
+    "source": "Trung tâm Khuyến nông Quảng Trị — Chăm sóc hồ tiêu",
+    "confidence": "trung_binh",
+    "domain": "nong",
+    "crop": "hồ tiêu",
+    "updated_at": "2025-07-01"
+  },
+  {
+    "id": "nong-cao-su-06",
+    "title": "Chăm sóc cao su kiến thiết cơ bản",
+    "content": "Cao su kiến thiết cơ bản cần làm cỏ quanh gốc, bón phân theo tuổi cây và tỉa chồi dại để nuôi một thân chính thẳng. Mật độ trồng phổ biến hàng cách hàng 6 mét, cây cách cây 3 mét. Không cạo mủ khi cây chưa đủ tuổi và vòng thân chưa đạt chuẩn. Bảo vệ vườn khỏi trâu bò và cháy vào mùa khô bằng đường băng cản lửa.",
+    "source": "Tập đoàn Công nghiệp Cao su Việt Nam — Kỹ thuật kiến thiết",
+    "confidence": "trung_binh",
+    "domain": "nong",
+    "crop": "cao su",
+    "updated_at": "2024-11-01"
+  },
+  {
+    "id": "nong-san-07",
+    "title": "Kỹ thuật trồng sắn",
+    "content": "Trồng sắn nên chọn hom giống to khỏe, không sâu bệnh, chặt hom dài khoảng 15 đến 20 cm. Thời vụ chính vụ Đông Xuân, đặt hom nghiêng trên đất đã lên luống thoát nước. Bón lót phân chuồng hoai và lân, vun gốc khi cây cao khoảng 30 cm. Thu hoạch khi lá gốc vàng rụng, không để quá lâu vì giảm tinh bột và khó nhổ trên đất cứng mùa khô.",
+    "source": "Trung tâm Khuyến nông Quảng Trị — Cây sắn",
+    "confidence": "cao",
+    "domain": "nong",
+    "crop": "sắn",
+    "updated_at": "2025-01-10"
+  },
+  {
+    "id": "nong-lac-08",
+    "title": "Kinh nghiệm bón phân cho lạc (nguồn chưa kiểm chứng)",
+    "content": "Một số hộ chia sẻ kinh nghiệm bón khoảng 200 kg đạm nguyên chất cho một hecta lạc để cây tốt nhanh. Cách làm này lan truyền trên mạng xã hội nhưng chưa được cơ quan chuyên môn kiểm chứng và có thể gây lốp, thối quả. Bà con nên hỏi cán bộ khuyến nông trước khi áp dụng bất kỳ liều lượng nào từ nguồn không chính thức.",
+    "source": "Tin nhắn mạng xã hội tổng hợp (chưa kiểm chứng)",
+    "confidence": "thap",
+    "domain": "nong",
+    "crop": "lạc",
+    "updated_at": "2025-08-01"
+  },
+  {
+    "id": "nong-phan-huu-co-09",
+    "title": "Ủ phân hữu cơ từ phụ phẩm đồng ruộng",
+    "content": "Ủ phân hữu cơ bằng rơm rạ, phân chuồng và chế phẩm men vi sinh giúp giảm phân hóa học và cải tạo đất. Đống ủ cao khoảng 1,2 mét, giữ ẩm như nắm chặt thấy rỉ nước ở kẽ tay, đảo trộn sau hai đến ba tuần. Phân đạt yêu cầu khi tơi xốp, màu nâu đen, không còn mùi hôi. Chỉ dùng phân đã hoai mục để bón, phân tươi dễ gây nóng rễ và mang mầm bệnh.",
+    "source": "Trung tâm Khuyến nông Quốc gia — Sản xuất phân hữu cơ",
+    "confidence": "cao",
+    "domain": "nong",
+    "crop": "chung",
+    "updated_at": "2025-02-01"
+  },
+  {
+    "id": "nong-sau-benh-lua-10",
+    "title": "Phòng trừ đạo ôn và rầy nâu hại lúa",
+    "content": "Phòng đạo ôn và rầy nâu bằng cách gieo sạ mật độ vừa phải, bón phân cân đối và thăm đồng thường xuyên. Khi phát hiện ổ bệnh nhỏ, ngắt lá bệnh, giữ mực nước hợp lý và ưu tiên biện pháp sinh học. Chỉ dùng thuốc bảo vệ thực vật trong danh mục được phép, đọc kỹ nhãn và tuân thủ thời gian cách ly. Tuyệt đối không dùng thuốc ngoài danh mục hoặc thuốc cấm.",
+    "source": "Chi cục Trồng trọt và BVTV Quảng Trị — Phòng trừ sâu bệnh lúa",
+    "confidence": "trung_binh",
+    "domain": "nong",
+    "crop": "lúa",
+    "updated_at": "2025-05-01"
+  },
+  {
+    "id": "nong-tuoi-tiet-kiem-11",
+    "title": "Tưới tiết kiệm cho cây trồng cạn",
+    "content": "Tưới tiết kiệm bằng rãnh nhỏ, tủ gốc giữ ẩm và tưới vào sáng sớm hoặc chiều mát giúp giảm bốc hơi. Với rau màu và lạc, giữ đất đủ ẩm thời kỳ ra hoa đậu quả, tránh úng khi mưa lớn. Nên tưới nước từ từ cho ngấm sâu thay vì tưới một lần quá nhiều gây chảy tràn. Lắp đặt ống tưới đơn giản kết hợp tủ rơm rạ giảm số lần tưới. Quan sát lá cây vào buổi sáng để đoán nhu cầu nước thay vì tưới theo lịch cứng nhắc.",
+    "source": "Khuyến nông Quảng Trị — Tưới tiết kiệm",
+    "confidence": "trung_binh",
+    "domain": "nong",
+    "crop": "chung",
+    "updated_at": "2025-04-10"
+  },
+  {
+    "id": "nong-thuoc-bvtv-an-toan-12",
+    "title": "Nguyên tắc an toàn khi dùng thuốc bảo vệ thực vật",
+    "content": "Khi dùng thuốc bảo vệ thực vật phải đọc kỹ nhãn, mặc đồ bảo hộ, không ăn uống hút thuốc lúc phun và đứng xuôi gió. Pha đúng nồng độ trên nhãn, không tự ý tăng liều. Cách ly đúng số ngày trước thu hoạch. Thu gom bao bì sau dùng vào nơi quy định, không vứt xuống kênh mương. Tuyệt đối không tàng trữ, mua bán, sử dụng thuốc thuộc Danh mục cấm của Bộ Nông nghiệp và Môi trường.",
+    "source": "Bộ Nông nghiệp và Môi trường — An toàn thuốc BVTV",
+    "confidence": "cao",
+    "domain": "nong",
+    "crop": "chung",
+    "updated_at": "2025-01-01"
+  }
+]

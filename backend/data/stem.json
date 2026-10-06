@@ -1,0 +1,82 @@
+[
+  {
+    "id": "stem-quang-hop-lua-01",
+    "title": "Quang hợp ở cây lúa",
+    "content": "Quang hợp là quá trình lá lúa dùng năng lượng ánh sáng để tổng hợp chất hữu cơ từ nước và khí cacbonic, đồng thời nhả khí oxi. Diệp lục trong lá hấp thụ ánh sáng đỏ và xanh tím mạnh nhất. Cường độ quang hợp tăng khi đủ sáng, đủ nước và khí khổng mở, giảm lúc trưa nắng gắt do cây khép khí khổng chống mất nước. Hiểu quang hợp giúp giải thích vì sao sạ thưa, đủ sáng thì lúa cứng cây và nhiều hạt chắc.",
+    "source": "SGK Sinh học — Quang hợp ở thực vật",
+    "confidence": "cao",
+    "domain": "stem",
+    "crop": "lúa",
+    "updated_at": "2024-09-01"
+  },
+  {
+    "id": "stem-do-ph-dat-02",
+    "title": "Thí nghiệm đo pH đất tại nhà",
+    "content": "Để đo pH đất đơn giản, lấy đất khô tán nhỏ, trộn với nước sạch theo tỉ lệ một phần đất ba phần nước, khuấy đều và để lắng. Nhúng giấy quỳ hoặc que thử pH vào phần nước trong và so màu sau một phút. Đất chua có pH dưới 5,5 thường cần bón vôi cải tạo theo hướng dẫn. Ghi chép vị trí lấy mẫu và kết quả để so sánh giữa các lần, thí nghiệm phải có thầy cô hướng dẫn khi dùng hóa chất.",
+    "source": "SGK Khoa học tự nhiên 8 — Thí nghiệm đất",
+    "confidence": "cao",
+    "domain": "stem",
+    "crop": "chung",
+    "updated_at": "2024-09-01"
+  },
+  {
+    "id": "stem-u-phan-huu-co-03",
+    "title": "Bài học ủ phân hữu cơ cho THCS",
+    "content": "Bài học ủ phân hữu cơ cho học sinh THCS gồm ba hoạt động: phân loại rơm rạ và rác hữu cơ, xếp đống ủ với men vi sinh, theo dõi nhiệt độ và độ ẩm mỗi tuần. Mục tiêu là học sinh giải thích được vai trò của vi sinh vật phân hủy và ghi được nhật ký thí nghiệm. Thời lượng hai tiết lý thuyết và một buổi thực hành tại vườn trường. Không dùng phân tươi chưa hoai để bón cây thí nghiệm.",
+    "source": "Tài liệu STEM vườn trường THCS",
+    "confidence": "trung_binh",
+    "domain": "stem",
+    "crop": "chung",
+    "updated_at": "2025-01-15"
+  },
+  {
+    "id": "stem-tuoi-nho-giot-04",
+    "title": "Dự án STEM tưới nhỏ giọt lớp 8",
+    "content": "Dự án STEM tưới nhỏ giọt cho lớp 8 yêu cầu nhóm học sinh thiết kế hệ thống chai nhựa, dây truyền nước và đầu nhỏ giọt tưới cho một luống rau. Tiêu chí chấm gồm lượng nước tiết kiệm, độ đều ẩm và chi phí dưới 100 nghìn đồng. Học sinh đo lượng nước mỗi ngày, vẽ biểu đồ và trình bày kết quả trước lớp. Giáo viên hướng dẫn kỹ thuật khoan cắt an toàn, học sinh không tự dùng vật sắc nhọn khi không có giám sát.",
+    "source": "Tài liệu STEM — Dự án tưới tiết kiệm",
+    "confidence": "cao",
+    "domain": "stem",
+    "crop": "chung",
+    "updated_at": "2025-02-01"
+  },
+  {
+    "id": "stem-vuon-truong-05",
+    "title": "Kịch bản trải nghiệm vườn trường 45 phút",
+    "content": "Kịch bản trải nghiệm vườn trường 45 phút gồm 5 phút khởi động, 15 phút quan sát đất và cây, 15 phút thực hành gieo hạt hoặc tưới cây, 10 phút thảo luận và dọn dẹp. Mỗi nhóm 5 học sinh nhận một khay gieo hạt, nhãn tên và bảng ghi chép. Giáo viên chuẩn bị sẵn dụng cụ, phân công vị trí và nhắc quy tắc an toàn trước khi ra vườn. Kết thúc bằng câu hỏi liên hệ bữa ăn hằng ngày với cây trồng.",
+    "source": "Tài liệu STEM vườn trường THCS",
+    "confidence": "cao",
+    "domain": "stem",
+    "crop": "chung",
+    "updated_at": "2025-02-10"
+  },
+  {
+    "id": "stem-dat-nuoc-06",
+    "title": "Đất và nước trong trồng trọt",
+    "content": "Đất tốt cho cây trồng cần tơi xốp, thoát nước nhưng giữ ẩm được, giàu mùn. Nước cần vừa đủ: thiếu nước cây héo, thừa nước rễ thối do thiếu oxi. Học sinh có thể làm thí nghiệm so sánh ba chậu đất cát, đất thịt, đất trộn mùn về khả năng giữ nước. Từ đó giải thích vì sao ruộng lúa cần mặt bằng và bờ giữ nước còn vườn rau cần luống cao thoát nước.",
+    "source": "SGK Khoa học tự nhiên — Đất và nước",
+    "confidence": "trung_binh",
+    "domain": "stem",
+    "crop": "chung",
+    "updated_at": "2024-09-01"
+  },
+  {
+    "id": "stem-hoa-chat-an-toan-07",
+    "title": "An toàn hóa chất trong thí nghiệm học sinh",
+    "content": "Thí nghiệm có hóa chất như axit, kiềm, thuốc thử phải có giáo viên hướng dẫn trực tiếp. Học sinh đeo găng tay, kính bảo hộ và áo choàng khi pha chế. Không nếm, ngửi trực tiếp hóa chất, không trộn hóa chất tùy tiện. Khi hóa chất dính vào da mắt phải rửa ngay bằng nhiều nước sạch và báo thầy cô. Mọi thí nghiệm dùng lửa, điện, vật sắc nhọn đều cần giám sát.",
+    "source": "Quy tắc an toàn phòng thí nghiệm trường phổ thông",
+    "confidence": "cao",
+    "domain": "stem",
+    "crop": "chung",
+    "updated_at": "2024-09-01"
+  },
+  {
+    "id": "stem-vietgap-lua-08",
+    "title": "Quy trình VietGAP cho lúa",
+    "content": "Quy trình VietGAP cho lúa yêu cầu chọn giống rõ nguồn gốc, ghi chép nhật ký đồng ruộng từ làm đất đến thu hoạch. Bón phân và dùng thuốc theo nguyên tắc bốn đúng, ưu tiên biện pháp sinh học, đảm bảo thời gian cách ly. Nước tưới không ô nhiễm, khu sơ chế sạch sẽ. Hợp tác xã duy trì hồ sơ truy xuất nguồn gốc để đánh giá chứng nhận hằng năm.",
+    "source": "Bộ Nông nghiệp và Môi trường — VietGAP trồng trọt",
+    "confidence": "trung_binh",
+    "domain": "stem",
+    "crop": "lúa",
+    "updated_at": "2025-01-01"
+  }
+]

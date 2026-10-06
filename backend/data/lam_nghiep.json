@@ -1,0 +1,102 @@
+[
+  {
+    "id": "lam-keo-lai-01",
+    "title": "Kỹ thuật trồng keo lai",
+    "content": "Keo lai trồng với mật độ khoảng 1.600 đến 2.000 cây cho một hecta tùy mục đích lấy gỗ dăm hay gỗ lớn. Đào hố 30 cm, bón lót phân hữu cơ hoai và lân, trồng vào đầu mùa mưa để cây bén rễ nhanh. Hai năm đầu làm cỏ, bón thúc và tỉa cành tạo tán. Keo lai cải tạo đất nhờ nốt sần cố định đạm ở rễ, sau chu kỳ có thể trồng lại hoặc chuyển đổi cây trồng khác.",
+    "source": "Chi cục Kiểm lâm Quảng Trị — Kỹ thuật trồng keo lai",
+    "confidence": "cao",
+    "domain": "lam",
+    "crop": "keo lai",
+    "updated_at": "2025-03-01"
+  },
+  {
+    "id": "lam-tram-02",
+    "title": "Trồng tràm trên đất ngập úng",
+    "content": "Cây tràm phù hợp đất thấp trũng, chịu ngập theo mùa. Mật độ trồng dày hơn keo để nhanh khép tán, hạn chế cỏ dại. Trồng đầu mùa mưa, cắm cọc giữ cây nơi gió lớn. Tỉa thưa đúng lúc giúp cây còn lại lớn nhanh và giảm sâu bệnh. Không đốt thực bì bừa bãi khi chuẩn bị đất vì dễ cháy lan vào rừng xung quanh.",
+    "source": "Chi cục Kiểm lâm Quảng Trị — Cây tràm",
+    "confidence": "cao",
+    "domain": "lam",
+    "crop": "tràm",
+    "updated_at": "2024-12-01"
+  },
+  {
+    "id": "lam-dinh-lang-03",
+    "title": "Trồng đinh lăng dưới tán rừng",
+    "content": "Đinh lăng có thể trồng dưới tán rừng thưa nơi còn khoảng 50 đến 60 phần trăm ánh sáng. Chọn hom bánh tẻ khỏe, giâm trong bầu đất tơi xốp trước khi đưa ra trồng. Tủ gốc giữ ẩm, làm cỏ nhẹ nhàng tránh đứt rễ mặt. Thu hoạch củ sau ba năm trở lên để đảm bảo dược tính. Liên hệ cơ sở thu mua trước khi mở rộng diện tích để tránh dội chợ.",
+    "source": "Hội Đông y kết hợp Khuyến nông tỉnh — Cây dược liệu",
+    "confidence": "trung_binh",
+    "domain": "lam",
+    "crop": "đinh lăng",
+    "updated_at": "2025-02-10"
+  },
+  {
+    "id": "lam-duoc-lieu-tan-rung-04",
+    "title": "Cây dược liệu dưới tán rừng",
+    "content": "Một số cây dược liệu như ba kích, sa nhân, đinh lăng có thể trồng dưới tán rừng tự nhiên hoặc rừng trồng thưa. Nguyên tắc là không phát trắng tán, chỉ tỉa bớt cây bụi để lấy ánh sáng tán xạ. Không dùng thuốc diệt cỏ trong rừng vì hủy hoại thảm mục và nguồn nước. Ghi chép vị trí, ngày trồng để theo dõi sinh trưởng và lên kế hoạch thu hái bền vững.",
+    "source": "Viện Dược liệu — Trồng dược liệu dưới tán rừng",
+    "confidence": "trung_binh",
+    "domain": "lam",
+    "crop": "dược liệu",
+    "updated_at": "2024-10-01"
+  },
+  {
+    "id": "lam-chong-chay-rung-05",
+    "title": "Phòng cháy rừng mùa khô",
+    "content": "Mùa khô ở miền Trung từ tháng 4 đến tháng 8 là cao điểm cháy rừng. Chủ rừng phải làm đường băng cản lửa rộng tối thiểu 4 mét quanh khu rừng trồng, phát dọn thực bì khô. Không đốt nương rẫy vào giữa trưa gió lớn, khi đốt phải báo kiểm lâm địa bàn và chuẩn bị dụng cụ dập lửa. Phát hiện khói lửa báo ngay cho kiểm lâm hoặc chính quyền xã gần nhất.",
+    "source": "Chi cục Kiểm lâm Quảng Trị — Phòng cháy chữa cháy rừng",
+    "confidence": "cao",
+    "domain": "lam",
+    "crop": "chung",
+    "updated_at": "2025-04-01"
+  },
+  {
+    "id": "lam-keo-cai-tao-dat-06",
+    "title": "Vì sao cây keo cải tạo được đất?",
+    "content": "Cây keo thuộc họ đậu, rễ có nốt sần chứa vi khuẩn cố định đạm từ không khí thành đạm cây hút được, nhờ đó đất trồng keo giàu đạm hơn sau mỗi chu kỳ. Lá keo rụng tạo thảm mục, tăng mùn và giữ ẩm cho đất. Vì vậy keo thường được trồng trước trên đất trống đồi trọc để cải tạo, sau đó mới chuyển sang cây trồng khác đòi hỏi đất tốt hơn.",
+    "source": "SGK Sinh học — Cộng sinh cố định đạm; Kiểm lâm Quảng Trị",
+    "confidence": "trung_binh",
+    "domain": "lam",
+    "crop": "keo",
+    "updated_at": "2025-01-20"
+  },
+  {
+    "id": "lam-uom-cay-giong-07",
+    "title": "Ươm cây giống lâm nghiệp",
+    "content": "Ươm cây giống cần chọn hạt từ cây mẹ thẳng đẹp, không sâu bệnh. Ngâm ủ hạt đúng thời gian theo từng loài rồi gieo vào bầu đất đã khử trùng. Che nắng 50 phần trăm giai đoạn đầu, giảm dần trước xuất vườn hai tuần để luyện cây. Cây đủ tiêu chuẩn xuất vườn cao khoảng 30 đến 40 cm, thân hóa gỗ, không cong queo.",
+    "source": "Trung tâm Giống cây trồng địa phương — Ươm giống lâm nghiệp",
+    "confidence": "trung_binh",
+    "domain": "lam",
+    "crop": "chung",
+    "updated_at": "2024-09-01"
+  },
+  {
+    "id": "lam-rung-phong-ho-08",
+    "title": "Trồng rừng phòng hộ ven biển và đầu nguồn",
+    "content": "Rừng phòng hộ ven biển chắn gió bão và cát bay, ưu tiên trồng phi lao, keo chịu gió thành nhiều hàng đai. Rừng đầu nguồn giữ nước, chống xói lở, cần trồng hỗn loài cây bản địa và nghiêm cấm khai thác trắng. Người dân nhận khoán bảo vệ rừng được hưởng chính sách chi trả dịch vụ môi trường rừng theo quy định. Mọi tác động vào rừng phòng hộ phải có ý kiến của kiểm lâm và chính quyền.",
+    "source": "Luật Lâm nghiệp và Chi cục Kiểm lâm Quảng Trị",
+    "confidence": "cao",
+    "domain": "lam",
+    "crop": "chung",
+    "updated_at": "2024-08-01"
+  },
+  {
+    "id": "lam-khai-thac-09",
+    "title": "Mẹo khai thác keo lời nhanh (nguồn chưa kiểm chứng)",
+    "content": "Một số đầu nậu mách nhau khai thác keo non 3 năm bằng cách đốt gốc cho nhanh, mỗi hecta lời gấp đôi. Đây là cách làm hủy hoại đất, gây cháy lan và vi phạm quy định khai thác. Thông tin này chưa được kiểm chứng, bà con không làm theo và nên hỏi kiểm lâm về tuổi khai thác hợp lý.",
+    "source": "Lời đồn thương lái (chưa kiểm chứng)",
+    "confidence": "thap",
+    "domain": "lam",
+    "crop": "keo",
+    "updated_at": "2025-08-15"
+  },
+  {
+    "id": "lam-sau-benh-keo-10",
+    "title": "Sâu bệnh hại keo lai",
+    "content": "Keo lai thường bị sâu ăn lá mùa khô và bệnh phấn trắng, thối rễ khi úng. Phòng bằng cách trồng đúng mật độ, tỉa cành thông thoáng và bón phân cân đối để cây khỏe. Khi bệnh nhẹ, cắt bỏ cành bệnh và tiêu hủy xa vườn. Chỉ dùng thuốc trong danh mục cho phép khi thật cần thiết và hỏi ý kiến cán bộ bảo vệ thực vật.",
+    "source": "Viện Khoa học Lâm nghiệp — Sâu bệnh keo",
+    "confidence": "trung_binh",
+    "domain": "lam",
+    "crop": "keo",
+    "updated_at": "2025-05-01"
+  }
+]

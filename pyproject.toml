@@ -1,0 +1,13 @@
+[tool.ruff.lint]
+# Tên file giữ nguyên theo template NongTriAI (PRD §7, §11.2):
+# FastApiDev.py, VietnameseEmbedding.py, NongtriPrompt.py, ...
+ignore = ["N999"]
+
+[tool.ruff.lint.per-file-ignores]
+# Chuỗi fallback custom API -> PhoBERT -> hash PHẢI nuốt mọi lỗi để
+# không bao giờ crash khi offline (constitution VI: fail-safe).
+"backend/VietnameseEmbedding.py" = ["BLE001"]
+# Route/answer fallback về keyword + trích xuất khi LLM lỗi.
+"backend/main_processing.py" = ["BLE001"]
+# CLI validate dữ liệu seed: ValueError là đúng ngữ nghĩa.
+"backend/build_index.py" = ["TRY004"]

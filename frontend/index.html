@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2f6b3a" />
+  <title>Nông Lâm AI Quảng Trị</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module" src="https://unpkg.com/deep-chat@2.5.1/dist/deepChat.bundle.js"></script>
+  <style>
+    :root {
+      --green-900: #1f4a28;
+      --green-700: #2f6b3a;
+      --green-100: #e6f1e3;
+      --soil: #8a5a33;
+      --cream: #faf7f0;
+      --ink: #1d2420;
+      --muted: #5d6b60;
+      --line: #dfe5da;
+      --warn-bg: #fff6d6;
+      --warn-line: #e8c547;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      font-size: 17px;
+      color: var(--ink);
+      background: var(--cream);
+    }
+    .app { height: 100dvh; display: flex; flex-direction: column; max-width: 760px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; background: var(--green-700); color: #fff;
+    }
+    .logo { font-size: 26px; }
+    .brand { flex: 1; min-width: 0; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .brand p { margin: 0; font-size: 13px; opacity: .85; }
+    .role-chip {
+      border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.12); color: #fff;
+      border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 14px; cursor: pointer;
+      white-space: nowrap;
+    }
+    .mode-badge {
+      display: none; font-size: 12px; background: var(--warn-bg); color: #6b5300;
+      text-align: center; padding: 4px 8px;
+    }
+    .mode-badge.on { display: block; }
+
+    /* Role picker (F-05: chọn vai trò thay vì đoán) */
+    .picker { flex: 1; overflow-y: auto; padding: 24px 16px; }
+    .picker h2 { font-size: 22px; margin: 0 0 4px; }
+    .picker > p { color: var(--muted); margin: 0 0 20px; }
+    .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .role {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+      min-height: 120px; padding: 16px; border-radius: var(--radius);
+      border: 2px solid var(--line); background: #fff; cursor: pointer;
+      font: inherit; text-align: left; color: var(--ink);
+      transition: border-color .15s, transform .15s;
+    }
+    .role:hover, .role:focus-visible { border-color: var(--green-700); outline: none; transform: translateY(-1px); }
+    .role .ico { font-size: 34px; line-height: 1; }
+    .role b { font-size: 18px; }
+    .role span { font-size: 14px; color: var(--muted); }
+    .role.wide { grid-column: 1 / -1; min-height: auto; flex-direction: row; align-items: center; gap: 12px; }
+    .privacy { margin-top: 20px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    /* Chat */
+    .chat { flex: 1; display: none; flex-direction: column; min-height: 0; }
+    .chat.on { display: flex; }
+    .suggest {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px;
+      border-bottom: 1px solid var(--line); scrollbar-width: none;
+    }
+    .suggest::-webkit-scrollbar { display: none; }
+    .suggest button {
+      flex: none; border: 1px solid var(--line); background: #fff; color: var(--green-900);
+      border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer;
+    }
+    .suggest button:hover { background: var(--green-100); }
+    deep-chat { flex: 1; min-height: 0; display: block; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo" aria-hidden="true">🌾</div>
+      <div class="brand">
+        <h1>Nông Lâm AI</h1>
+        <p>Trợ lý nông-lâm nghiệp &amp; STEM Quảng Trị</p>
+      </div>
+      <button id="roleChip" class="role-chip hidden" type="button" aria-label="Đổi vai trò"></button>
+    </header>
+    <div id="modeBadge" class="mode-badge">Chế độ demo: chưa kết nối máy chủ, đang dùng câu trả lời mẫu</div>
+
+    <section id="picker" class="picker" aria-labelledby="pickerTitle">
+      <h2 id="pickerTitle">Bạn là ai?</h2>
+      <p>Chọn để nhận câu trả lời phù hợp với bạn.</p>
+      <div class="roles" id="roles"></div>
+      <p class="privacy">
+        🔒 Không cần đăng nhập, không lưu họ tên hay số điện thoại — xin đừng nhập thông tin cá nhân vào ô chat.
+        Câu hỏi được gửi tới mô hình AI qua nhà cung cấp API để tạo câu trả lời. Khi dùng nút micro, giọng nói được trình duyệt
+        (Chrome) gửi tới Google để nhận dạng. Dữ liệu trả lời đang là bản demo chờ thẩm định chuyên môn; thông tin chỉ mang tính tham khảo,
+        hãy hỏi cán bộ khuyến nông/kiểm lâm trước khi áp dụng.
+      </p>
+    </section>
+
+    <section id="chat" class="chat" aria-label="Khung trò chuyện">
+      <div id="suggest" class="suggest" role="list"></div>
+      <deep-chat id="dc"></deep-chat>
+    </section>
+  </div>
+
+  <script type="module">
+    // ---- Cấu hình -------------------------------------------------------
+    // Đổi backend bằng ?api=https://xxx.vercel.app (mặc định: cùng origin
+    // khi deploy, localhost:8000 khi chạy local, 127.0.0.1:8000 với file://)
+    function defaultApi() {
+      if (location.protocol === 'file:') return 'http://127.0.0.1:8000';
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return 'http://127.0.0.1:8000';
+      return location.origin;
+    }
+    const API_URL = new URLSearchParams(location.search).get('api') || defaultApi();
+    const SESSION_ID = crypto.randomUUID();
+    const modeBadgeDefault = 'Chế độ demo: chưa kết nối máy chủ, đang dùng câu trả lời mẫu';
+
+    const ROLES = {
+      hoc_sinh: {
+        ico: '🎒', name: 'Học sinh', desc: 'Kiến thức sinh học, thí nghiệm STEM',
+        greet: 'Chào em! Em muốn tìm hiểu bài học hay thí nghiệm nào về cây trồng, đất, nước?',
+        suggest: ['Quang hợp ở cây lúa diễn ra thế nào?', 'Thí nghiệm đo pH đất tại nhà', 'Vì sao cây keo cải tạo được đất?'],
+      },
+      giao_vien: {
+        ico: '👩‍🏫', name: 'Giáo viên', desc: 'Giáo án, kịch bản trải nghiệm STEM',
+        greet: 'Chào thầy/cô! Tôi có thể gợi ý giáo án, dự án STEM gắn với nông-lâm nghiệp địa phương.',
+        suggest: ['Gợi ý dự án STEM tưới nhỏ giọt lớp 8', 'Kịch bản trải nghiệm vườn trường 45 phút', 'Bài học ủ phân hữu cơ cho THCS'],
+      },
+      nong_dan: {
+        ico: '👨‍🌾', name: 'Nông dân', desc: 'Kỹ thuật canh tác, lịch thời vụ',
+        greet: 'Chào bà con! Bà con cần hỏi về lúa, hồ tiêu, cao su hay cây gì? Có thể bấm 🎤 để nói.',
+        suggest: ['Bón phân lúa Đông Xuân thế nào?', 'Hồ tiêu bị vàng lá phải làm sao?', 'Lịch thời vụ lúa Hè Thu'],
+      },
+      lam_dan: {
+        ico: '🌲', name: 'Lâm dân', desc: 'Trồng rừng, cây dược liệu',
+        greet: 'Chào bà con! Bà con muốn hỏi về trồng keo, tràm hay cây dược liệu dưới tán rừng?',
+        suggest: ['Kỹ thuật trồng keo lai', 'Trồng đinh lăng dưới tán rừng', 'Phòng cháy rừng mùa khô'],
+      },
+      htx: {
+        ico: '🏡', name: 'Hợp tác xã / trang trại', desc: 'Quản lý kỹ thuật, đào tạo xã viên', wide: true,
+        greet: 'Xin chào! Tôi có thể hỗ trợ quy trình kỹ thuật và nội dung tập huấn cho xã viên.',
+        suggest: ['Quy trình VietGAP cho lúa', 'Nội dung tập huấn bón phân cân đối', 'Ghi chép nhật ký đồng ruộng'],
+      },
+    };
+
+    let role = null;
+    let mockMode = false;
+
+    // ---- Chọn vai trò ---------------------------------------------------
+    const $ = (id) => document.getElementById(id);
+    $('roles').innerHTML = Object.entries(ROLES).map(([key, r]) => `
+      <button class="role${r.wide ? ' wide' : ''}" type="button" data-role="${key}">
+        <span class="ico" aria-hidden="true">${r.ico}</span>
+        <div><b>${r.name}</b><br><span>${r.desc}</span></div>
+      </button>`).join('');
+    $('roles').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-role]');
+      if (btn) startChat(btn.dataset.role);
+    });
+    $('roleChip').addEventListener('click', () => {
+      $('chat').classList.remove('on');
+      $('picker').classList.remove('hidden');
+      $('roleChip').classList.add('hidden');
+    });
+
+    function startChat(key) {
+      const changed = role !== key;
+      role = key;
+      const r = ROLES[key];
+      $('picker').classList.add('hidden');
+      $('chat').classList.add('on');
+      $('roleChip').textContent = `${r.ico} ${r.name} ▾`;
+      $('roleChip').classList.remove('hidden');
+      $('suggest').innerHTML = r.suggest
+        .map((s) => `<button type="button" role="listitem">${escapeHtml(s)}</button>`).join('');
+      if (changed) {
+        dc.clearMessages(true);
+        dc.addMessage({ role: 'ai', text: r.greet });
+      }
+      dc.focusInput();
+    }
+    $('suggest').addEventListener('click', (e) => {
+      if (e.target.tagName === 'BUTTON') dc.submitUserMessage({ text: e.target.textContent });
+    });
+
+    // ---- Render câu trả lời --------------------------------------------
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function formatAnswer(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+        .replace(/\n/g, '<br>');
+    }
+    const CONF = { cao: '🟢 Tin cậy cao', trung_binh: '🟡 Tin cậy trung bình', thap: '🔴 Tin cậy thấp' };
+
+    function renderResponse(data) {
+      const sources = (data.sources || []).map((s) => `
+        <div class="src-card">
+          <div class="src-title">${escapeHtml(s.title || s.id)}</div>
+          <div class="src-meta">${escapeHtml(s.source || '')}${s.source ? ' · ' : ''}${CONF[s.confidence] || ''}</div>
+        </div>`).join('');
+      return `
+        <div class="answer" data-speak="${escapeHtml(data.answer)}">${formatAnswer(data.answer)}</div>
+        ${sources ? `<details class="src-box"><summary class="src-sum">📚 Nguồn tham khảo (${data.sources.length})</summary>${sources}</details>` : ''}
+        ${data.warning ? `<div class="warn-box">${escapeHtml(data.warning)}</div>` : ''}
+        <button class="speak-btn" type="button">🔊 Đọc to</button>`;
+    }
+
+    // ---- Dữ liệu mẫu khi chưa có backend (MOCK) ------------------------
+    const DEFAULT_WARNING = '⚠️ Thông tin tham khảo. Vui lòng hỏi cán bộ khuyến nông/kiểm lâm địa phương trước khi áp dụng.';
+    function mockAnswer(question) {
+      const q = question.toLowerCase();
+      const isStudent = role === 'hoc_sinh' || role === 'giao_vien';
+      if (/độ ph|ph đất|thí nghiệm|quang hợp|stem|giáo án|bài học|dự án/.test(q)) {
+        return {
+          answer: '[Dữ liệu mẫu] Đây là câu trả lời minh họa cho câu hỏi STEM.\n\n**Mục tiêu:** hiểu hiện tượng qua quan sát thực tế.\n**Các bước:** chuẩn bị dụng cụ → tiến hành → ghi kết quả → thảo luận.\n\nKhi có backend, nội dung sẽ lấy từ CSDL STEM (F-04).',
+          sources: [{ id: 'stem-demo', title: 'Bài học STEM mẫu', source: 'SGK (mẫu)', confidence: 'trung_binh' }],
+          warning: isStudent ? '⚠️ Làm thí nghiệm có hóa chất cần có thầy cô hướng dẫn, đeo găng tay và kính bảo hộ.' : DEFAULT_WARNING,
+        };
+      }
+      if (/keo|tràm|rừng|dược liệu|đinh lăng/.test(q)) {
+        return {
+          answer: '[Dữ liệu mẫu] Câu trả lời minh họa về lâm nghiệp.\n\nKhi có backend, hệ thống sẽ tra cứu CSDL lâm nghiệp Quảng Trị và trích dẫn nguồn cụ thể.',
+          sources: [{ id: 'lam-demo', title: 'Kỹ thuật lâm nghiệp (mẫu)', source: 'Kiểm lâm tỉnh (mẫu)', confidence: 'trung_binh' }],
+          warning: DEFAULT_WARNING,
+        };
+      }
+      return {
+        answer: '[Dữ liệu mẫu] Câu trả lời minh họa về nông nghiệp.\n\nKhi có backend, hệ thống sẽ trả lời theo **lịch thời vụ** và **liều lượng** từ tài liệu khuyến nông Quảng Trị, kèm nguồn trích dẫn.',
+        sources: [{ id: 'nong-demo', title: 'Quy trình canh tác (mẫu)', source: 'Khuyến nông Quảng Trị (mẫu)', confidence: 'thap' }],
+        warning: DEFAULT_WARNING,
+      };
+    }
+
+    async function askBackend(question) {
+      const res = await fetch(`${API_URL}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, session_id: SESSION_ID, user_type: role }),
+      });
+      if (res.status === 503 || res.status === 429) {
+        const err = await res.json().catch(() => ({}));
+        throw Object.assign(new Error(err.detail || 'Hệ thống AI đang quá tải. Vui lòng thử lại sau ít phút.'), { http: true });
+      }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw Object.assign(new Error(err.detail || `HTTP ${res.status}`), { http: true });
+      }
+      return res.json();
+    }
+
+    // ---- Deep Chat -----------------------------------------------------
+    const dc = $('dc');
+    dc.errorMessages = { displayServiceErrorMessages: true };
+    dc.connect = {
+      handler: async (body, signals) => {
+        const question = body.messages?.at(-1)?.text?.trim();
+        if (!question) return signals.onResponse({ error: 'Bạn chưa nhập câu hỏi.' });
+        let data;
+        try {
+          data = await askBackend(question);
+          mockMode = false;
+        } catch (err) {
+          if (err.http) {
+            mockMode = false;
+            $('modeBadge').classList.remove('on');
+            return signals.onResponse({ error: err.message });
+          }
+          mockMode = true;
+          data = mockAnswer(question);
+        }
+        $('modeBadge').textContent = mockMode
+          ? `${modeBadgeDefault} (${API_URL}) — thêm ?api=<địa-chỉ-backend> vào URL để kết nối`
+          : modeBadgeDefault;
+        $('modeBadge').classList.toggle('on', mockMode);
+        signals.onResponse({ html: renderResponse(data) });
+      },
+    };
+    dc.textInput = {
+      characterLimit: 2000,
+      placeholder: { text: 'Nhập câu hỏi…' },
+      styles: {
+        container: { borderRadius: '24px', border: '1px solid #dfe5da', boxShadow: 'none', background: '#fff', width: '78%' },
+        text: { fontSize: '17px', padding: '12px 16px', fontFamily: 'inherit' },
+      },
+    };
+    dc.speechToText = {
+      webSpeech: { language: 'vi-VN' },
+      displayInterimResults: true,
+      button: {
+        position: 'outside-left',
+        default: { container: { default: { width: '48px', height: '48px', borderRadius: '50%', background: '#e6f1e3' } } },
+        active: { container: { default: { background: '#ffd9d4' } } },
+      },
+    };
+    dc.chatStyle = {
+      width: '100%', height: '100%', border: 'none', background: '#faf7f0',
+      fontFamily: '"Be Vietnam Pro", system-ui, sans-serif', fontSize: '17px',
+    };
+    dc.inputAreaStyle = { background: '#faf7f0', borderTop: '1px solid #dfe5da', padding: '8px 8px 12px' };
+    dc.submitButtonStyles = {
+      submit: { container: { default: { width: '48px', height: '48px', borderRadius: '50%', background: '#2f6b3a' } },
+                svg: { styles: { default: { filter: 'brightness(0) invert(1)' } } } },
+    };
+    dc.messageStyles = {
+      default: {
+        shared: { bubble: { maxWidth: '88%', borderRadius: '18px', padding: '12px 14px', lineHeight: '1.55' } },
+        user: { bubble: { background: '#2f6b3a', color: '#fff' } },
+        ai: { bubble: { background: '#fff', color: '#1d2420', border: '1px solid #dfe5da' } },
+      },
+      html: {
+        shared: { bubble: { maxWidth: '88%', borderRadius: '18px', padding: '12px 14px', lineHeight: '1.55',
+                            background: '#fff', color: '#1d2420', border: '1px solid #dfe5da' } },
+      },
+    };
+    dc.htmlClassUtilities = {
+      'src-box': { styles: { default: { marginTop: '10px', borderTop: '1px dashed #dfe5da', paddingTop: '8px' } } },
+      'src-sum': { styles: { default: { cursor: 'pointer', fontSize: '14px', color: '#2f6b3a', fontWeight: '600' } } },
+      'src-card': { styles: { default: { marginTop: '6px', padding: '8px 10px', borderRadius: '10px', background: '#f3f6f1' } } },
+      'src-title': { styles: { default: { fontSize: '14px', fontWeight: '600' } } },
+      'src-meta': { styles: { default: { fontSize: '12px', color: '#5d6b60', marginTop: '2px' } } },
+      'warn-box': { styles: { default: { marginTop: '10px', padding: '10px 12px', borderRadius: '10px',
+                                         background: '#fff6d6', borderLeft: '4px solid #e8c547', fontSize: '14px' } } },
+      'speak-btn': {
+        styles: {
+          default: { marginTop: '10px', border: '1px solid #dfe5da', background: '#fff', borderRadius: '999px',
+                     padding: '6px 12px', fontSize: '14px', cursor: 'pointer', fontFamily: 'inherit' },
+          hover: { background: '#e6f1e3' },
+        },
+        events: {
+          click: (e) => {
+            const text = e.target.closest('.speak-btn')?.parentElement?.querySelector('.answer')?.dataset.speak;
+            if (!text || !('speechSynthesis' in window)) return;
+            speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text.replace(/\*\*/g, ''));
+            u.lang = 'vi-VN';
+            u.rate = 0.95;
+            speechSynthesis.speak(u);
+          },
+        },
+      },
+    };
+  </script>
+</body>
+</html>

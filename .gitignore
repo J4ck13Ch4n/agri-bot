@@ -1,0 +1,5 @@
+.env
+backend/index/
+backend/logs/
+__pycache__/
+.venv/
