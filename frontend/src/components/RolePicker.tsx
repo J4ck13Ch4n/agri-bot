@@ -41,7 +41,7 @@ export function RolePicker({ current = null, onPick }: Props) {
         </summary>
         <p>
           Không cần đăng nhập, không lưu họ tên hay số điện thoại. Xin đừng nhập thông tin cá nhân
-          vào ô chat. Câu hỏi được gửi tới mô hình AI qua nhà cung cấp API để tạo câu trả lời. Máy chỉ nhớ vai trò và cỡ chữ bạn chọn. Khi
+          vào ô chat. Câu hỏi được gửi tới mô hình AI qua nhà cung cấp API để tạo câu trả lời. Máy chỉ nhớ vai trò bạn đã chọn. Khi
           dùng micro, giọng nói được trình duyệt (Chrome) gửi tới Google để nhận dạng. Dữ liệu trả
           lời đang là bản demo chờ thẩm định chuyên môn; thông tin chỉ mang tính tham khảo, hãy hỏi
           cán bộ khuyến nông/kiểm lâm trước khi áp dụng.

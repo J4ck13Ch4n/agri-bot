@@ -1,38 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Chat } from './components/Chat'
 import { Icon } from './components/Icon'
 import { RolePicker } from './components/RolePicker'
 import { roleByKey, type RoleKey } from './roles'
-import {
-  loadRole,
-  loadTextSize,
-  saveRole,
-  saveTextSize,
-  TEXT_SIZE_LABEL,
-  TEXT_SIZES,
-} from './storage'
+import { loadRole, saveRole } from './storage'
 
 export default function App() {
   // Người dùng cũ vào thẳng khung chat với vai trò đã chọn lần trước.
   const [roleKey, setRoleKey] = useState<RoleKey | null>(loadRole)
   const [lastRole, setLastRole] = useState<RoleKey | null>(roleKey)
-  const [textSize, setTextSize] = useState(loadTextSize)
   const role = roleKey ? roleByKey(roleKey) : null
-
-  useEffect(() => {
-    document.documentElement.dataset.size = textSize
-  }, [textSize])
 
   function pickRole(key: RoleKey) {
     saveRole(key)
     setLastRole(key)
     setRoleKey(key)
-  }
-
-  function cycleTextSize() {
-    const next = TEXT_SIZES[(TEXT_SIZES.indexOf(textSize) + 1) % TEXT_SIZES.length] ?? 'md'
-    setTextSize(next)
-    saveTextSize(next)
   }
 
   return (
@@ -46,16 +28,6 @@ export default function App() {
             <h1>Nông Lâm AI</h1>
             <p>Trợ lý nông-lâm nghiệp &amp; STEM Quảng Trị</p>
           </div>
-
-          <button
-            type="button"
-            className="size-switch"
-            onClick={cycleTextSize}
-            data-size={textSize}
-            aria-label={`Cỡ chữ: ${TEXT_SIZE_LABEL[textSize]}. Bấm để đổi cỡ chữ`}
-          >
-            <span aria-hidden="true">Aa</span>
-          </button>
 
           {role && (
             <button

@@ -650,50 +650,6 @@ svg {
    Nâng cấp UX cho người dùng cuối
    ====================================================================== */
 
-/* Cỡ chữ do người dùng chọn: mọi chữ dùng rem nên đổi gốc là to cả trang. */
-:root[data-size='lg'] {
-  font-size: 19px;
-}
-
-:root[data-size='xl'] {
-  font-size: 21px;
-}
-
-.size-switch {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.size-switch:hover {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.size-switch:focus-visible {
-  outline-color: #fff;
-}
-
-/* Chữ "Aa" to dần theo cỡ chữ đang chọn để người dùng thấy ngay trạng thái. */
-.size-switch[data-size='md'] span {
-  font-size: 15px;
-}
-
-.size-switch[data-size='lg'] span {
-  font-size: 18px;
-}
-
-.size-switch[data-size='xl'] span {
-  font-size: 22px;
-}
-
 .role-current {
   border-color: var(--green-700);
   background: var(--green-50);
@@ -890,24 +846,6 @@ svg {
 
 @media (max-width: 359px) {
   .role-switch-name {
-    display: none;
-  }
-}
-
-/* Header trên điện thoại: nhường chỗ cho tên thương hiệu không bị cắt. */
-@media (max-width: 420px) {
-  .logo {
-    display: none;
-  }
-
-  .brand h1 {
-    font-size: 1rem;
-  }
-}
-
-/* Cỡ chữ rất lớn trên màn nhỏ: chỉ giữ icon vai trò để header vừa hàng. */
-@media (max-width: 480px) {
-  :root[data-size='xl'] .role-switch-name {
     display: none;
   }
 }
