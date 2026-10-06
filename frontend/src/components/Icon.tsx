@@ -8,6 +8,7 @@ export type IconName =
   | 'chevron-down'
   | 'chevron-up'
   | 'chevron-right'
+  | 'arrow-left'
   | 'book'
   | 'speaker'
   | 'copy'
@@ -42,6 +43,7 @@ const PATHS: Record<IconName, ReactNode> = {
   'chevron-down': <path d="m6 9 6 6 6-6" />,
   'chevron-up': <path d="m6 15 6-6 6 6" />,
   'chevron-right': <path d="m9 6 6 6-6 6" />,
+  'arrow-left': <path d="M19 12H5M11.500 5.500 5 12l6.500 6.500" />,
   book: (
     <>
       <path d="M2.500 5.500C5 4.500 8.500 4.500 12 6.500c3.500-2 7-2 9.500-1V19c-2.500-1-6-1-9.500 1-3.500-2-7-2-9.500-1z" />

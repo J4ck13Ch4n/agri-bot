@@ -20,6 +20,7 @@ export default function App() {
   const [authOn, setAuthOn] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const role = roleKey ? roleByKey(roleKey) : null
+  const inChat = gate === 'ready' && role !== null
 
   const checkSession = useCallback(async () => {
     setGate('checking')
@@ -83,26 +84,35 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div className="header-inner">
-          <span className="logo">
-            <Icon name="logo" size={24} />
-          </span>
-          <div className="brand">
-            <h1>Nông Lâm AI</h1>
-            <p>Trợ lý nông-lâm nghiệp &amp; STEM Quảng Trị</p>
-          </div>
-
-          {gate === 'ready' && role && (
+          {/* Ô trái: nút quay lại chọn vai trò khi đang trò chuyện; ô phải để trống cho cân. */}
+          {inChat && role ? (
             <button
               type="button"
-              className="role-switch"
+              className="back-button"
               onClick={() => setRoleKey(null)}
-              aria-label={`Đổi vai trò, hiện tại: ${role.name}`}
+              aria-label={`Quay lại chọn vai trò (đang là ${role.name})`}
             >
-              <Icon name={role.icon} size={20} />
-              <span className="role-switch-name">{role.short ?? role.name}</span>
-              <Icon name="chevron-down" size={18} />
+              <Icon name="arrow-left" size={22} />
             </button>
+          ) : (
+            <span aria-hidden="true" />
           )}
+
+          <div className="header-center">
+            <span className="logo">
+              <Icon name="logo" size={24} />
+            </span>
+            <div className="brand">
+              <h1>Nông Lâm AI</h1>
+              {inChat && role ? (
+                <p className="brand-sub">{role.short ?? role.name}</p>
+              ) : (
+                <p className="brand-sub brand-tagline">Trợ lý nông-lâm nghiệp &amp; STEM Quảng Trị</p>
+              )}
+            </div>
+          </div>
+
+          <span aria-hidden="true" />
         </div>
       </header>
 

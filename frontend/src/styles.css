@@ -75,11 +75,21 @@ svg {
 }
 
 .header-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   max-width: 760px;
   margin: 0 auto;
+}
+
+/* Logo và tên nằm giữa; hai ô 44px hai bên giữ cho nhóm này luôn căn giữa. */
+.header-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .logo {
@@ -93,7 +103,6 @@ svg {
 }
 
 .brand {
-  flex: 1;
   min-width: 0;
 }
 
@@ -107,9 +116,7 @@ svg {
   white-space: nowrap;
 }
 
-/* Dòng phụ chỉ hiện khi đủ rộng: trên điện thoại ưu tiên gọn. */
-.brand p {
-  display: none;
+.brand-sub {
   margin: 0;
   overflow: hidden;
   font-size: 0.7647rem;
@@ -118,41 +125,36 @@ svg {
   opacity: 0.88;
 }
 
+/* Dòng giới thiệu chỉ hiện khi đủ rộng; tên vai trò đang dùng thì luôn hiện. */
+.brand-tagline {
+  display: none;
+}
+
 @media (min-width: 560px) {
-  .brand p {
+  .brand-tagline {
     display: block;
   }
 }
 
-.role-switch {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  max-width: 55%;
-  min-height: 44px;
-  padding: 0 12px;
+.back-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 999px;
+  border-radius: 50%;
   background: rgba(255, 255, 255, 0.12);
   color: #fff;
   cursor: pointer;
 }
 
-.role-switch:hover {
+.back-button:hover {
   background: rgba(255, 255, 255, 0.22);
 }
 
-.role-switch:focus-visible {
+.back-button:focus-visible {
   outline-color: #fff;
-}
-
-.role-switch-name {
-  overflow: hidden;
-  font-size: 0.8235rem;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .main {
@@ -844,11 +846,6 @@ svg {
   }
 }
 
-@media (max-width: 359px) {
-  .role-switch-name {
-    display: none;
-  }
-}
 
 /* Nút Nghe: đang tải giọng đọc / không đọc được. */
 .action[aria-busy='true'] {
