@@ -4,6 +4,3 @@ backend/logs/
 __pycache__/
 .venv/
 .vercel
-
-node_modules/
-dist/

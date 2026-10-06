@@ -1,13 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "cd frontend && npm ci && npm run build",
-  "outputDirectory": "frontend/dist",
   "functions": {
     "api/index.py": { "maxDuration": 60 }
   },
   "rewrites": [
     { "source": "/chat", "destination": "/api/index?endpoint=chat" },
     { "source": "/health", "destination": "/api/index?endpoint=health" },
-    { "source": "/stats", "destination": "/api/index?endpoint=stats" }
+    { "source": "/stats", "destination": "/api/index?endpoint=stats" },
+    { "source": "/", "destination": "/api/index?endpoint=root" }
   ]
 }

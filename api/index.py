@@ -1,7 +1,4 @@
-"""Entry serverless cho Vercel: /chat /health /stats về đây.
-
-Giao diện (Vite + React) được build thành file tĩnh ở `frontend/dist` và Vercel
-tự phục vụ ở `/`, nên file này chỉ lo phần API.
+"""Entry serverless cho Vercel: /chat /health /stats / về đây.
 
 Vercel rewrite chuyển request bằng destination path nên FastAPI chỉ thấy
 `/api/index` (+ query `endpoint=`); middleware dựng lại path gốc từ đó.
@@ -15,10 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from fastapi.responses import FileResponse
+
 from backend.FastApiDev import app
 
 PREFIX = "/api/index"
-ENDPOINTS = {"chat": "/chat", "health": "/health", "stats": "/stats"}
+ENDPOINTS = {"chat": "/chat", "health": "/health", "stats": "/stats", "root": "/"}
 
 
 @app.middleware("http")
@@ -32,3 +31,8 @@ async def restore_rewritten_path(request, call_next):
         else:
             request.scope["path"] = path[len(PREFIX) :] or "/"
     return await call_next(request)
+
+
+@app.get("/")
+def serve_frontend():
+    return FileResponse(ROOT / "frontend" / "index.html", media_type="text/html")
