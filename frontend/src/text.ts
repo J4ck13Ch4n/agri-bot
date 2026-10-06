@@ -84,9 +84,9 @@ export function toLines(text: string): Span[][] {
 }
 
 export const CONFIDENCE_LABEL: Record<Confidence, string> = {
-  cao: 'Độ tin cậy cao',
-  trung_binh: 'Độ tin cậy trung bình',
-  thap: 'Độ tin cậy thấp',
+  cao: 'Tin cậy cao',
+  trung_binh: 'Tin cậy vừa',
+  thap: 'Tin cậy thấp',
 }
 
 /** Văn bản thuần để đọc to: bỏ dấu ** và icon. */

@@ -5,6 +5,7 @@ import type { Role } from '../roles'
 import { stripIcons } from '../text'
 import { AnswerCard } from './AnswerCard'
 import { Composer } from './Composer'
+import { Icon } from './Icon'
 
 type Message =
   | { id: string; kind: 'greeting'; text: string }
@@ -144,14 +145,18 @@ export function Chat({ role }: Props) {
             case 'error':
               return (
                 <div key={m.id} className="bubble bubble-error" role="alert">
-                  <p>{m.text}</p>
+                  <p className="error-text">
+                    <Icon name="alert" size={18} className="error-icon" />
+                    <span>{m.text}</span>
+                  </p>
                   <button
                     type="button"
-                    className="chip-button"
+                    className="action action-error"
                     disabled={loading}
                     onClick={() => void send(m.question)}
                   >
-                    Thử lại
+                    <Icon name="refresh" size={18} />
+                    <span>Thử lại</span>
                   </button>
                 </div>
               )
@@ -159,8 +164,11 @@ export function Chat({ role }: Props) {
         })}
 
         {loading && (
-          <div className="bubble bubble-ai bubble-loading" role="status">
-            <span>Đang soạn câu trả lời</span>
+          <div
+            className="bubble bubble-ai bubble-loading"
+            role="status"
+            aria-label="Đang soạn câu trả lời"
+          >
             <span className="dots" aria-hidden="true">
               <i />
               <i />

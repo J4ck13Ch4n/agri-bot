@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { Icon } from './Icon'
 
 export const MAX_LENGTH = 2000
 const COUNTER_FROM = 1800
@@ -55,7 +56,7 @@ export function Composer({
     >
       {(listening || micError) && (
         <p className={micError ? 'composer-status status-error' : 'composer-status'} role="status">
-          {micError ?? 'Đang nghe, bà con cứ nói...'}
+          {micError ?? 'Đang nghe...'}
         </p>
       )}
 
@@ -66,8 +67,9 @@ export function Composer({
             className={listening ? 'btn btn-mic btn-mic-on' : 'btn btn-mic'}
             onClick={onMicToggle}
             aria-pressed={listening}
+            aria-label={listening ? 'Dừng nói' : 'Nói để hỏi'}
           >
-            {listening ? 'Dừng' : 'Nói'}
+            <Icon name={listening ? 'stop' : 'mic'} size={22} />
           </button>
         )}
 
@@ -83,8 +85,8 @@ export function Composer({
           onKeyDown={onKeyDown}
         />
 
-        <button type="submit" className="btn btn-send" disabled={!canSend}>
-          Gửi
+        <button type="submit" className="btn btn-send" disabled={!canSend} aria-label="Gửi câu hỏi">
+          <Icon name="send" size={22} />
         </button>
       </div>
 
