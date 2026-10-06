@@ -4,9 +4,9 @@
     "api/index.py": { "maxDuration": 60 }
   },
   "rewrites": [
-    { "source": "/chat", "destination": "/api/index" },
-    { "source": "/health", "destination": "/api/index" },
-    { "source": "/stats", "destination": "/api/index" },
-    { "source": "/", "destination": "/frontend/index.html" }
+    { "source": "/chat", "destination": "/api/index?endpoint=chat" },
+    { "source": "/health", "destination": "/api/index?endpoint=health" },
+    { "source": "/stats", "destination": "/api/index?endpoint=stats" },
+    { "source": "/", "destination": "/api/index?endpoint=root" }
   ]
 }
