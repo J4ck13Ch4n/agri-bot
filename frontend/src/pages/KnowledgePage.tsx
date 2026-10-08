@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import { Icon } from '../components/Icon'
 import {
   KNOWLEDGE_ARTICLES,
   KNOWLEDGE_CATEGORIES,
@@ -11,7 +10,6 @@ export function KnowledgePage() {
   const [selectedCat, setSelectedCat] = useState<string>('all')
   const [readingArticle, setReadingArticle] = useState<ArticleItem | null>(null)
 
-  // Mở bài viết nếu có query ?id=... trong hash URL
   useEffect(() => {
     const hash = window.location.hash
     const match = hash.match(/id=([^&]+)/)
@@ -31,35 +29,30 @@ export function KnowledgePage() {
   })
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+    <div className="mx-auto max-w-7xl px-4 md:px-8 py-8 md:py-12 space-y-8">
       {/* Header */}
-      <div className="border-b border-gray-200 pb-6">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2f6b3a]">
-          <Icon name="book" size={16} />
-          <span>Cẩm Nang Khuyến Nông Tỉnh Quảng Trị</span>
-        </div>
-        <h1 className="mt-1 text-2xl font-extrabold text-gray-900 sm:text-4xl">
-          Kho Kiến Thức Canh Tác 6 Chuyên Đề
+      <div className="border-b border-background-200 pb-8">
+        <span className="inline-flex items-center gap-2 text-primary-700 text-sm font-semibold mb-3">
+          <i className="ri-book-open-line" />
+          Kho kiến thức nông nghiệp
+        </span>
+        <h1 className="font-heading font-bold text-2xl md:text-4xl text-foreground-950 mb-4">
+          Kiến thức nông nghiệp, sắp xếp theo việc bạn cần
         </h1>
-        <p className="mt-2 text-sm text-gray-600 max-w-3xl">
-          Tập hợp các tài liệu hướng dẫn kỹ thuật nông nghiệp chuẩn mực từ Chi cục Trồng trọt,
-          Viện Khoa học Nông Lâm nghiệp miền Trung và Trung tâm Khuyến nông Quảng Trị.
+        <p className="text-foreground-600 text-base md:text-lg leading-relaxed max-w-3xl">
+          Sáu nhóm chủ đề từ trồng đến bảo quản, giúp bạn tra cứu nhanh đúng phần mình đang cần.
         </p>
 
         {/* Search & Tabs */}
         <div className="mt-6 flex flex-col sm:flex-row items-center gap-4">
           <div className="relative w-full sm:w-80">
-            <Icon
-              name="search"
-              size={18}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
-            />
+            <i className="ri-search-line absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-500" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm ngâm ủ mạ, Trichoderma, cà phê..."
-              className="w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#2f6b3a] focus:outline-none focus:ring-1 focus:ring-[#2f6b3a]"
+              className="w-full rounded-md border border-background-200 bg-background-50 py-2.5 pl-10 pr-4 text-sm text-foreground-950 placeholder:text-foreground-500 focus:border-primary-500 focus:outline-none"
             />
           </div>
 
@@ -69,10 +62,10 @@ export function KnowledgePage() {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCat(cat.id)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   selectedCat === cat.id
-                    ? 'bg-[#2f6b3a] text-white shadow-xs'
-                    : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
+                    ? 'bg-primary-500 text-background-50 font-semibold'
+                    : 'bg-background-100 border border-background-200 text-foreground-700 hover:bg-background-200'
                 }`}
               >
                 {cat.label}
@@ -82,26 +75,26 @@ export function KnowledgePage() {
         </div>
       </div>
 
-      {/* Articles Grid */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {/* Grid List */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
         {filtered.map((art) => (
           <div
             key={art.id}
-            className="group flex flex-col justify-between rounded-3xl border border-gray-200 bg-white p-6 shadow-xs transition-all hover:shadow-lg hover:border-emerald-300"
+            className="group p-5 md:p-6 rounded-lg border border-background-200/70 bg-background-100 hover:border-primary-300 transition-colors cursor-pointer flex flex-col justify-between"
           >
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="rounded-md bg-emerald-100 px-2.5 py-1 font-bold text-[#2f6b3a]">
+                <span className="px-2.5 py-0.5 rounded-full bg-secondary-100 text-secondary-800 font-semibold">
                   {art.categoryName}
                 </span>
-                <span className="text-gray-500 font-medium">{art.readTime}</span>
+                <span className="text-foreground-500">{art.readTime}</span>
               </div>
 
               <div>
-                <h2 className="text-lg font-bold text-gray-900 group-hover:text-[#2f6b3a] transition-colors leading-snug">
+                <h2 className="font-heading font-semibold text-base md:text-lg text-foreground-950 mb-2 leading-snug">
                   {art.title}
                 </h2>
-                <p className="mt-2 text-xs text-gray-600 line-clamp-3 leading-relaxed">
+                <p className="text-sm text-foreground-600 leading-relaxed line-clamp-3">
                   {art.summary}
                 </p>
               </div>
@@ -110,7 +103,7 @@ export function KnowledgePage() {
                 {art.targetCrops.map((c, i) => (
                   <span
                     key={i}
-                    className="rounded-md bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-600"
+                    className="px-2 py-0.5 rounded-md bg-background-50 text-[10px] text-foreground-600 border border-background-200/50"
                   >
                     {c}
                   </span>
@@ -118,17 +111,17 @@ export function KnowledgePage() {
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-xs">
-              <span className="text-gray-500 text-[11px] truncate max-w-[160px]">
+            <div className="mt-5 pt-3 border-t border-background-200/50 flex items-center justify-between text-xs">
+              <span className="text-foreground-500 truncate max-w-[160px] text-[11px]">
                 {art.authorOrSource}
               </span>
               <button
                 type="button"
                 onClick={() => setReadingArticle(art)}
-                className="font-bold text-[#2f6b3a] hover:underline flex items-center gap-1"
+                className="font-semibold text-primary-700 hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <span>Đọc hướng dẫn</span>
-                <Icon name="arrow-right" size={12} />
+                <i className="ri-arrow-right-line" />
               </button>
             </div>
           </div>
@@ -136,7 +129,7 @@ export function KnowledgePage() {
       </div>
 
       {filtered.length === 0 && (
-        <div className="rounded-3xl border border-dashed border-gray-300 p-12 text-center text-gray-500">
+        <div className="rounded-lg border border-dashed border-background-200 p-12 text-center text-foreground-600 text-sm">
           Không tìm thấy bài viết kỹ thuật nào theo tìm kiếm của bạn.
         </div>
       )}
@@ -144,81 +137,73 @@ export function KnowledgePage() {
       {/* Reader Modal */}
       {readingArticle && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs animate-fade-in"
           role="dialog"
           aria-modal="true"
         >
-          <div className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-6 sm:p-10 shadow-2xl border border-gray-100">
+          <div className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg bg-background-50 p-6 md:p-8 shadow-2xl border border-background-200">
             <button
               type="button"
               onClick={() => setReadingArticle(null)}
-              className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+              className="absolute right-4 top-4 w-8 h-8 flex items-center justify-center rounded-md text-foreground-500 hover:bg-background-200 hover:text-foreground-950 cursor-pointer"
             >
-              <Icon name="close" size={20} />
+              <i className="ri-close-line text-2xl" />
             </button>
 
-            <div className="flex items-center gap-2 mb-3">
-              <span className="rounded-md bg-emerald-100 px-3 py-1 text-xs font-bold text-[#2f6b3a]">
-                {readingArticle.categoryName}
-              </span>
-              <span className="text-xs text-gray-500 font-medium">
-                {readingArticle.readTime}
-              </span>
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-tight">
+            <span className="px-2.5 py-1 rounded-full bg-secondary-100 text-secondary-800 text-xs font-semibold">
+              {readingArticle.categoryName}
+            </span>
+            <h2 className="font-heading font-bold text-2xl md:text-3xl text-foreground-950 mt-2 leading-tight">
               {readingArticle.title}
             </h2>
-            <p className="mt-1 text-xs text-gray-500 mb-6">
-              Nguồn biên soạn: {readingArticle.authorOrSource}
+            <p className="text-xs text-foreground-500 mt-1 mb-6">
+              Nguồn biên soạn: {readingArticle.authorOrSource} · {readingArticle.readTime}
             </p>
 
-            <div className="rounded-2xl bg-emerald-50/60 p-4 text-xs text-emerald-950 border border-emerald-100 mb-6">
-              <p className="font-bold mb-1">Tóm tắt nội dung cốt lõi:</p>
-              <p className="leading-relaxed">{readingArticle.summary}</p>
+            <div className="p-4 rounded-lg bg-background-100 border border-background-200 text-xs text-foreground-800 mb-6 leading-relaxed">
+              <p className="font-semibold text-foreground-950 mb-1">Tóm tắt nội dung:</p>
+              <p>{readingArticle.summary}</p>
             </div>
 
-            {/* Steps */}
-            <div className="space-y-6 text-xs text-gray-800">
+            <div className="space-y-5 text-sm text-foreground-700">
               {readingArticle.contentSteps.map((step, idx) => (
-                <div key={idx} className="rounded-2xl border border-gray-100 p-4 bg-gray-50/40">
-                  <h3 className="text-sm font-bold text-gray-900 mb-2">
+                <div key={idx} className="p-4 rounded-lg border border-background-200/70 bg-background-100/50">
+                  <h3 className="font-heading font-semibold text-foreground-950 mb-2">
                     {step.heading}
                   </h3>
-                  <p className="leading-relaxed text-gray-700 text-xs sm:text-sm">
+                  <p className="text-xs text-foreground-600 leading-relaxed">
                     {step.body}
                   </p>
                 </div>
               ))}
 
-              {/* Key Takeaways */}
-              <div className="rounded-2xl bg-amber-50/60 p-4 border border-amber-200">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-amber-950 mb-2">
-                  Lưu ý quan trọng cần ghi nhớ:
+              <div className="p-4 rounded-lg bg-secondary-50 border border-secondary-200/70">
+                <h4 className="font-semibold text-secondary-800 text-xs uppercase tracking-wide mb-2">
+                  Lưu ý quan trọng:
                 </h4>
-                <ul className="space-y-1.5 pl-4 list-disc text-amber-950">
+                <ul className="space-y-1.5 pl-4 list-disc text-xs text-foreground-700 leading-relaxed">
                   {readingArticle.keyTakeaways.map((take, idx) => (
-                    <li key={idx} className="leading-relaxed">{take}</li>
+                    <li key={idx}>{take}</li>
                   ))}
                 </ul>
               </div>
             </div>
 
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-gray-100 pt-5">
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-background-200 pt-5">
               <a
                 href={`#/tro-ly-ai?q=${encodeURIComponent(`Tôi vừa đọc bài viết "${readingArticle.title}", hãy giải thích thêm cho tôi các bước thực hiện chi tiết?`)}`}
-                className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#2f6b3a] px-6 py-3 text-xs font-bold text-white shadow hover:bg-[#1f4a28]"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-primary-500 text-background-50 font-semibold hover:bg-primary-600 transition-colors text-xs cursor-pointer w-full sm:w-auto"
               >
-                <Icon name="sparkles" size={16} />
-                <span>Hỏi AI Giải Thích Chi Tiết Hơn</span>
+                <i className="ri-robot-2-line" />
+                Hỏi AI giải thích thêm
               </a>
 
               <button
                 type="button"
                 onClick={() => setReadingArticle(null)}
-                className="w-full sm:w-auto rounded-xl border border-gray-300 px-5 py-3 text-xs font-bold text-gray-700 hover:bg-gray-50"
+                className="px-4 py-2 rounded-md border border-background-200 text-foreground-700 text-xs font-medium hover:bg-background-100 cursor-pointer w-full sm:w-auto"
               >
-                Đóng bài viết
+                Đóng
               </button>
             </div>
           </div>

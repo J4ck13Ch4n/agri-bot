@@ -1,121 +1,115 @@
-import { Icon } from './Icon'
-
 export function Footer() {
-  const districts = [
-    'TP Đông Hà',
-    'TX Quảng Trị',
-    'Vĩnh Linh',
-    'Gio Linh',
-    'Hướng Hóa',
-    'Cam Lộ',
-    'Đakrông',
-    'Triệu Phong',
-    'Hải Lăng',
-    'Đảo Cồn Cỏ',
-  ]
-
   return (
-    <footer className="border-t border-emerald-900/10 bg-[#1b3d22] text-emerald-100">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-          {/* Brand Info */}
-          <div className="md:col-span-2 space-y-4">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner">
-                <Icon name="logo" size={24} />
+    <footer className="bg-primary-950 text-background-100">
+      <div className="w-full px-4 md:px-8 py-12 md:py-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+          {/* Brand */}
+          <div className="lg:col-span-1">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="w-11 h-11 flex items-center justify-center rounded-lg bg-primary-500">
+                <i className="ri-plant-line text-2xl text-background-50" />
               </span>
-              <div>
-                <h3 className="text-lg font-bold text-white">Nông Nghiệp AI Quảng Trị</h3>
-                <p className="text-xs text-emerald-300">Trợ lý & Cổng thông tin canh tác thông minh</p>
-              </div>
+              <span className="flex flex-col leading-tight">
+                <span className="font-heading font-bold text-lg text-background-50">
+                  Nông Nghiệp AI
+                </span>
+                <span className="text-xs text-secondary-300 font-medium tracking-wide">
+                  Quảng Trị
+                </span>
+              </span>
             </div>
-            <p className="text-sm text-emerald-200/90 leading-relaxed max-w-md">
-              Hệ thống hỗ trợ bà con nông dân, cán bộ khuyến nông và học sinh STEM ứng dụng trí tuệ
-              nhân tạo trong chẩn đoán sâu bệnh, dự báo thời tiết mùa vụ và tư vấn kỹ thuật nông - lâm nghiệp bản địa Quảng Trị.
+            <p className="text-sm text-background-200 leading-relaxed">
+              Trợ lý AI đồng hành cùng nông dân Quảng Trị: hỏi đáp kỹ thuật canh tác, nhận diện sâu bệnh qua ảnh và tra cứu cây trồng, thời tiết mỗi ngày.
             </p>
-            <div className="pt-2">
-              <p className="text-xs font-semibold text-emerald-300 mb-2 uppercase tracking-wider">
-                Địa bàn phục vụ trọng điểm:
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {districts.map((d) => (
-                  <span
-                    key={d}
-                    className="rounded-md bg-emerald-800/60 px-2 py-0.5 text-xs text-emerald-200 border border-emerald-700/40"
-                  >
-                    {d}
-                  </span>
-                ))}
-              </div>
-            </div>
           </div>
 
-          {/* Quick links */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider">Chức năng chính</h4>
-            <ul className="space-y-2 text-sm text-emerald-200">
+          {/* Chức năng */}
+          <div>
+            <h4 className="font-heading font-semibold text-background-50 mb-4 text-sm uppercase tracking-wide">
+              Chức năng
+            </h4>
+            <ul className="space-y-2.5 text-sm">
               <li>
-                <a href="#/tro-ly-ai" className="hover:text-white transition-colors flex items-center gap-1.5">
-                  <Icon name="sparkles" size={14} />
-                  <span>Trợ lý AI 24/7</span>
+                <a href="#/tro-ly-ai" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                  Trợ lý AI nông nghiệp
                 </a>
               </li>
               <li>
-                <a href="#/nhan-dien-anh" className="hover:text-white transition-colors flex items-center gap-1.5">
-                  <Icon name="camera" size={14} />
-                  <span>Chụp ảnh chẩn đoán bệnh</span>
+                <a href="#/nhan-dien-anh" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                  Nhận diện hình ảnh
                 </a>
               </li>
               <li>
-                <a href="#/cay-trong" className="hover:text-white transition-colors flex items-center gap-1.5">
-                  <Icon name="plant" size={14} />
-                  <span>Thư viện cây trồng chủ lực</span>
+                <a href="#/cay-trong" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                  Thư viện cây trồng
                 </a>
               </li>
               <li>
-                <a href="#/sau-benh" className="hover:text-white transition-colors flex items-center gap-1.5">
-                  <Icon name="bug" size={14} />
-                  <span>Tra cứu sâu bệnh & IPM</span>
-                </a>
-              </li>
-              <li>
-                <a href="#/thoi-tiet" className="hover:text-white transition-colors flex items-center gap-1.5">
-                  <Icon name="sun" size={14} />
-                  <span>Thời tiết nông vụ Quảng Trị</span>
-                </a>
-              </li>
-              <li>
-                <a href="#/kien-thuc" className="hover:text-white transition-colors flex items-center gap-1.5">
-                  <Icon name="book" size={14} />
-                  <span>Kho kiến thức canh tác</span>
+                <a href="#/thoi-tiet" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                  Thông tin thời tiết
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Contact & Support */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider">Khuyến nông & Hỗ trợ</h4>
-            <p className="text-sm text-emerald-200/90 leading-relaxed">
-              Dự án tích hợp tài liệu hướng dẫn kỹ thuật canh tác tỉnh Quảng Trị, liên tục cập nhật theo mùa vụ sản xuất.
+          {/* Tra cứu */}
+          <div>
+            <h4 className="font-heading font-semibold text-background-50 mb-4 text-sm uppercase tracking-wide">
+              Tra cứu
+            </h4>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <a href="#/sau-benh" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                  Tra cứu sâu bệnh
+                </a>
+              </li>
+              <li>
+                <a href="#/kien-thuc" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                  Kho kiến thức
+                </a>
+              </li>
+              <li>
+                <a href="#/dang-nhap" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                  Tài khoản của tôi
+                </a>
+              </li>
+              <li>
+                <a href="#/tro-ly-ai" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                  Trang quản trị
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Khu vực phục vụ */}
+          <div>
+            <h4 className="font-heading font-semibold text-background-50 mb-4 text-sm uppercase tracking-wide">
+              Khu vực phục vụ
+            </h4>
+            <p className="text-sm text-background-200 leading-relaxed mb-4">
+              Toàn tỉnh Quảng Trị — Vĩnh Linh, Gio Linh, Cam Lộ, Hải Lăng, Đông Hà và các huyện miền núi.
             </p>
-            <div className="rounded-xl bg-emerald-950/60 p-3 border border-emerald-700/40 text-xs text-emerald-200 space-y-1.5">
-              <div className="flex items-center gap-2 text-amber-300 font-semibold">
-                <Icon name="shield" size={16} />
-                <span>An toàn BVTV & Môi trường</span>
-              </div>
-              <p>
-                Tuân thủ danh mục hóa chất BVTV cho phép của Bộ NN&PTNT. Tuyệt đối không sử dụng hóa chất cấm gây hại sức khỏe và đất đai.
-              </p>
+            <div className="flex items-center gap-3">
+              <span className="w-9 h-9 flex items-center justify-center rounded-full bg-primary-800 text-secondary-300">
+                <i className="ri-facebook-circle-line text-lg" />
+              </span>
+              <span className="w-9 h-9 flex items-center justify-center rounded-full bg-primary-800 text-secondary-300">
+                <i className="ri-youtube-line text-lg" />
+              </span>
+              <span className="w-9 h-9 flex items-center justify-center rounded-full bg-primary-800 text-secondary-300">
+                <i className="ri-mail-line text-lg" />
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Bottom Disclaimer */}
-        <div className="mt-8 border-t border-emerald-800/80 pt-6 text-xs text-emerald-300/80 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© 2026 Nông Nghiệp AI Quảng Trị. Phát triển phục vụ cộng đồng nông nghiệp địa phương.</p>
-          <p className="text-center sm:text-right">
-            Lưu ý: Thông tin do AI tổng hợp mang tính tham khảo kỹ thuật. Bà con hãy đối chiếu thực địa trước khi áp dụng trên diện rộng.
+        {/* Bottom copyright */}
+        <div className="mt-10 pt-6 border-t border-primary-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-xs text-background-300 text-center sm:text-left">
+            © 2026 Nông Nghiệp AI Quảng Trị. Nội dung AI chỉ mang tính tham khảo, không thay thế chuyên gia nông nghiệp.
+          </p>
+          <p className="text-xs text-background-300">
+            Phát triển vì nông dân Quảng Trị
           </p>
         </div>
       </div>

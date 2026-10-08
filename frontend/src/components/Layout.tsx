@@ -28,8 +28,10 @@ export function Layout({
   onLoginSuccess,
   onLogout,
 }: Props) {
+  const isHome = currentPath === '' || currentPath === '#/' || currentPath === '/'
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#faf7f0] text-[#1d2420] antialiased">
+    <div className="min-h-screen flex flex-col bg-background-50 text-foreground-950 antialiased">
       <Navbar
         currentPath={currentPath}
         authOn={authOn}
@@ -38,7 +40,9 @@ export function Layout({
         onLogout={onLogout}
       />
 
-      <main className="flex-1 w-full">{children}</main>
+      <main className={`flex-1 w-full ${isHome ? '' : 'pt-16 md:pt-20'}`}>
+        {children}
+      </main>
 
       <Footer />
 

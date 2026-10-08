@@ -216,5 +216,62 @@ export const CROPS_DATA: CropItem[] = [
       'Thu hoạch cành bánh tẻ vào ngày nắng ráo để phơi hoặc chiết xuất cao dược liệu đạt dược tính tối đa.'
     ],
     pests: ['sâu ăn lá non', 'rệp muội', 'bệnh thối gốc lở cổ rễ']
+  },
+  {
+    id: 'ngo-lai-sinh-khoi',
+    name: 'Ngô lai sinh khối',
+    scientificName: 'Zea mays L.',
+    category: 'luong_thuc',
+    categoryLabel: 'Cây lương thực & thức ăn',
+    regions: ['Triệu Phong', 'Hải Lăng', 'Cam Lộ'],
+    imageUrl: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=600&auto=format&fit=crop&q=80',
+    season: 'Vụ Đông Xuân và Vụ Hè Thu',
+    soil: 'Đất bãi bồi ven sông Thạch Hãn, sông Bến Hải',
+    soilDesc: 'Tầng đất dày, giàu phù sa, độ ẩm tự nhiên cao.',
+    yield: '40 - 45 tấn thân lá tươi/ha',
+    summary: 'Phục vụ chăn nuôi bò sữa, bò thịt chất lượng cao, luân canh cải tạo đất phù sa bãi bồi Quảng Trị.',
+    plantingTechnique: [
+      'Gieo mật độ 6.5 - 7 vạn cây/ha, khoảng cách hàng 70cm, cây cách cây 20-25cm.',
+      'Gieo hạt sâu 3-5cm khi đất đủ độ ẩm.'
+    ],
+    fertilizing: [
+      'Bón lót phân chuồng hoai mục và lân nung chảy.',
+      'Bón thúc 2 lần khi ngô 4-5 lá và 8-9 lá bằng đạm và kali.'
+    ],
+    watering: [
+      'Tưới đủ ẩm vào giai đoạn cây con và giai đoạn xoáy nõn trổ cờ.'
+    ],
+    harvest: [
+      'Thu hoạch toàn bộ thân lá bắp khi hạt ngô chín sáp đạt sinh khối cao nhất.'
+    ],
+    pests: ['sâu keo mùa thu', 'bệnh khô vằn']
+  },
+  {
+    id: 'cay-an-qua-quang-tri',
+    name: 'Cây ăn quả (Bơ Booth & Cam Khe Sanh)',
+    scientificName: 'Persea americana / Citrus sinensis',
+    category: 'an_qua_rau',
+    categoryLabel: 'Cây ăn quả',
+    regions: ['Hướng Hóa', 'Cam Lộ', 'Vĩnh Linh'],
+    imageUrl: 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=600&auto=format&fit=crop&q=80',
+    season: 'Ra hoa tháng 1 - 3, thu hoạch tháng 8 - 11',
+    soil: 'Đất đỏ bazan đồi dốc thoát nước tốt',
+    soilDesc: 'Tầng canh tác dày, độ pH 5.0 - 6.0.',
+    yield: '15 - 20 tấn/ha',
+    summary: 'Trái ngọt vùng đất đỏ Hướng Hóa và Cam Lộ, đạt tiêu chuẩn VietGAP cung ứng siêu thị và xuất khẩu.',
+    plantingTechnique: [
+      'Trồng cây ghép chất lượng cao, hố đào 80x80x80cm xử lý vôi bột trước 1 tháng.',
+      'Trồng chắn gió xung quanh vườn bằng cây muồng đen hoặc keo tai tượng.'
+    ],
+    fertilizing: [
+      'Bón phân hữu cơ vi sinh 20-30kg/cây/năm, bổ sung trung vi lượng Bo, Kẽm.'
+    ],
+    watering: [
+      'Tưới tiết kiệm nhỏ giọt gốc, giữ cỏ phủ gốc chống bốc hơi nước mùa khô.'
+    ],
+    harvest: [
+      'Thu hoạch khi quả đạt độ già chuyển màu vỏ tự nhiên.'
+    ],
+    pests: ['ruồi đục quả', 'sâu vẽ bùa', 'bệnh nứt thân xì mủ']
   }
 ]

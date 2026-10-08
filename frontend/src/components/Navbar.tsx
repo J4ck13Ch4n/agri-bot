@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Icon } from './Icon'
 
 interface Props {
   currentPath: string
@@ -10,190 +9,172 @@ interface Props {
 }
 
 const NAV_ITEMS = [
-  { href: '#/', label: 'Trang chủ', icon: 'compass' },
-  { href: '#/tro-ly-ai', label: 'Trợ lý AI', icon: 'sparkles', badge: 'AI 24/7' },
-  { href: '#/nhan-dien-anh', label: 'Nhận diện ảnh', icon: 'camera' },
-  { href: '#/cay-trong', label: 'Cây trồng', icon: 'plant' },
-  { href: '#/sau-benh', label: 'Sâu bệnh', icon: 'bug' },
-  { href: '#/thoi-tiet', label: 'Thời tiết', icon: 'sun' },
-  { href: '#/kien-thuc', label: 'Kho kiến thức', icon: 'book' },
+  { label: 'Trang chủ', to: '#/' },
+  { label: 'Trợ lý AI', to: '#/tro-ly-ai' },
+  { label: 'Nhận diện ảnh', to: '#/nhan-dien-anh' },
+  { label: 'Cây trồng', to: '#/cay-trong' },
+  { label: 'Sâu bệnh', to: '#/sau-benh' },
+  { label: 'Thời tiết', to: '#/thoi-tiet' },
+  { label: 'Kho kiến thức', to: '#/kien-thuc' },
 ]
 
-export function Navbar({ currentPath, authOn, isLoggedIn, onOpenLogin, onLogout }: Props) {
+export function Navbar({ currentPath, isLoggedIn, onOpenLogin }: Props) {
+  const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  // Đóng mobile menu khi chuyển trang
+  const isHome = currentPath === '' || currentPath === '#/' || currentPath === '/'
+  const isTransparent = isHome && !scrolled && !mobileOpen
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 40)
+    }
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
   useEffect(() => {
     setMobileOpen(false)
   }, [currentPath])
 
-  const isActive = (href: string) => {
-    if (href === '#/') {
-      return currentPath === '' || currentPath === '/' || currentPath === '#/'
-    }
-    return currentPath.startsWith(href)
+  const isActive = (to: string) => {
+    if (to === '#/') return isHome
+    return currentPath.startsWith(to)
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-emerald-900/10 bg-[#2f6b3a] text-white shadow-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand */}
-        <a href="#/" className="flex items-center gap-3 transition-opacity hover:opacity-90">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner">
-            <Icon name="logo" size={24} />
-          </span>
-          <div className="flex flex-col">
-            <span className="text-base font-bold tracking-tight text-white sm:text-lg">
-              Nông Nghiệp AI Quảng Trị
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isTransparent
+          ? 'bg-transparent'
+          : 'bg-background-50/95 backdrop-blur border-b border-background-200 shadow-xs'
+      }`}
+    >
+      <div className="w-full px-4 md:px-8">
+        <div className="flex items-center justify-between h-16 md:h-20">
+          {/* Logo */}
+          <a href="#/" className="flex items-center gap-3 cursor-pointer shrink-0">
+            <span
+              className={`w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-lg transition-colors ${
+                isTransparent ? 'bg-background-50/20 backdrop-blur' : 'bg-primary-500'
+              }`}
+            >
+              <i className="ri-plant-line text-xl md:text-2xl text-background-50" />
             </span>
-            <span className="text-[11px] font-medium text-emerald-100/85">
-              Cổng thông tin & Trợ lý canh tác
-            </span>
-          </div>
-        </a>
-
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-1 xl:gap-2 md:flex" aria-label="Điều hướng chính">
-          {NAV_ITEMS.map((item) => {
-            const active = isActive(item.href)
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                className={`relative flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                  active
-                    ? 'bg-white/20 text-white shadow-sm'
-                    : 'text-emerald-50 hover:bg-white/10 hover:text-white'
+            <span className="flex flex-col leading-tight">
+              <span
+                className={`font-heading font-bold text-base md:text-lg transition-colors ${
+                  isTransparent ? 'text-background-50' : 'text-primary-800'
                 }`}
               >
-                <Icon name={item.icon} size={16} />
-                <span>{item.label}</span>
-                {item.badge && (
-                  <span className="ml-1 rounded-full bg-amber-400 px-1.5 py-0.2 text-[10px] font-extrabold text-emerald-950">
-                    {item.badge}
-                  </span>
-                )}
-              </a>
-            )
-          })}
-        </nav>
-
-        {/* Right side CTA / Auth */}
-        <div className="hidden items-center gap-2 sm:flex">
-          {authOn && (
-            <>
-              {isLoggedIn ? (
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-800/80 px-2.5 py-1 text-xs font-semibold text-emerald-100 border border-emerald-500/30">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                    Đã đăng nhập
-                  </span>
-                  <button
-                    type="button"
-                    onClick={onLogout}
-                    className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-100 hover:bg-white/10 hover:text-white transition-colors"
-                  >
-                    <Icon name="logout" size={14} />
-                    <span>Thoát</span>
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onOpenLogin}
-                  className="flex items-center gap-1.5 rounded-lg bg-emerald-800/70 px-3 py-1.5 text-xs font-semibold text-white border border-emerald-500/30 hover:bg-emerald-800 transition-colors"
-                >
-                  <Icon name="key" size={14} />
-                  <span>Mã truy cập</span>
-                </button>
-              )}
-            </>
-          )}
-
-          <a
-            href="#/tro-ly-ai"
-            className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-bold text-emerald-950 shadow hover:bg-emerald-400 transition-all hover:shadow-md"
-          >
-            <Icon name="mic" size={15} />
-            <span>Hỏi Trợ Lý AI</span>
+                Nông Nghiệp AI
+              </span>
+              <span
+                className={`text-[11px] md:text-xs font-medium tracking-wide transition-colors ${
+                  isTransparent ? 'text-background-100' : 'text-secondary-600'
+                }`}
+              >
+                Quảng Trị
+              </span>
+            </span>
           </a>
-        </div>
 
-        {/* Mobile menu trigger */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white md:hidden hover:bg-white/20 transition-colors"
-          aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
-        >
-          <Icon name={mobileOpen ? 'close' : 'menu'} size={22} />
-        </button>
+          {/* Desktop Nav */}
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Điều hướng chính">
+            {NAV_ITEMS.map((item) => {
+              const active = isActive(item.to)
+              return (
+                <a
+                  key={item.to}
+                  href={item.to}
+                  className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    isTransparent
+                      ? active
+                        ? 'text-background-50 bg-background-50/20'
+                        : 'text-background-100 hover:text-background-50 hover:bg-background-50/10'
+                      : active
+                        ? 'text-primary-700 bg-primary-100 font-semibold'
+                        : 'text-foreground-700 hover:text-primary-700 hover:bg-primary-50'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              )
+            })}
+          </nav>
+
+          {/* Right Action Buttons */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenLogin}
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                isTransparent
+                  ? 'text-background-50 bg-background-50/15 hover:bg-background-50/25 border border-background-50/30'
+                  : 'text-foreground-700 bg-background-100 hover:bg-background-200 border border-background-200/80'
+              }`}
+            >
+              <i className="ri-user-line text-sm" />
+              <span>{isLoggedIn ? 'Tài khoản' : 'Đăng nhập'}</span>
+            </button>
+
+            <a
+              href="#/tro-ly-ai"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary-500 text-background-50 text-xs md:text-sm font-semibold hover:bg-primary-600 transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+            >
+              <i className="ri-robot-2-line text-base" />
+              <span>Hỏi trợ lý AI</span>
+            </a>
+
+            {/* Mobile menu trigger */}
+            <button
+              type="button"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className={`lg:hidden w-10 h-10 flex items-center justify-center rounded-md cursor-pointer ${
+                isTransparent
+                  ? 'text-background-50 hover:bg-background-50/10'
+                  : 'text-foreground-700 hover:bg-background-100'
+              }`}
+              aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
+            >
+              <i className={`${mobileOpen ? 'ri-close-line' : 'ri-menu-line'} text-2xl`} />
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-emerald-600/30 bg-[#25572e] px-4 py-3 md:hidden">
-          <div className="space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const active = isActive(item.href)
-              return (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium ${
-                    active ? 'bg-white/20 text-white font-bold' : 'text-emerald-100 hover:bg-white/10'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Icon name={item.icon} size={18} />
-                    <span>{item.label}</span>
-                  </div>
-                  {item.badge && (
-                    <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-emerald-950">
-                      {item.badge}
-                    </span>
-                  )}
-                </a>
-              )
-            })}
-          </div>
-
-          <div className="mt-4 border-t border-emerald-700/60 pt-3">
-            {authOn && (
-              <div className="mb-2 flex items-center justify-between">
-                {isLoggedIn ? (
-                  <>
-                    <span className="text-xs text-emerald-200">Trạng thái: Đã xác thực</span>
-                    <button
-                      type="button"
-                      onClick={onLogout}
-                      className="text-xs text-amber-300 font-semibold underline"
-                    >
-                      Đăng xuất
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false)
-                      onOpenLogin()
-                    }}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-white/15 py-2 text-xs font-semibold text-white"
-                  >
-                    <Icon name="key" size={14} />
-                    <span>Đăng nhập mã truy cập</span>
-                  </button>
-                )}
-              </div>
-            )}
-            <a
-              href="#/tro-ly-ai"
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 py-2.5 text-sm font-bold text-emerald-950 shadow"
+        <div className="lg:hidden bg-background-50/98 backdrop-blur border-b border-background-200 px-4 py-4 space-y-1 shadow-lg">
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(item.to)
+            return (
+              <a
+                key={item.to}
+                href={item.to}
+                className={`block px-3 py-2.5 text-sm font-medium rounded-md transition-colors ${
+                  active
+                    ? 'text-primary-700 bg-primary-100 font-semibold'
+                    : 'text-foreground-700 hover:text-primary-700 hover:bg-primary-50'
+                }`}
+              >
+                {item.label}
+              </a>
+            )
+          })}
+          <div className="pt-2 border-t border-background-200 flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false)
+                onOpenLogin()
+              }}
+              className="w-full flex items-center justify-center gap-2 py-2.5 text-xs font-semibold rounded-md border border-background-200 text-foreground-700 hover:bg-background-100"
             >
-              <Icon name="sparkles" size={18} />
-              <span>Mở Khung Chat Trợ Lý AI</span>
-            </a>
+              <i className="ri-user-line text-sm" />
+              <span>{isLoggedIn ? 'Tài khoản người dùng' : 'Đăng nhập mã truy cập'}</span>
+            </button>
           </div>
         </div>
       )}

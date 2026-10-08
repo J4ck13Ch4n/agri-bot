@@ -1,5 +1,4 @@
 import { useState, useRef, type ChangeEvent } from 'react'
-import { Icon } from './Icon'
 
 interface AnalysisResult {
   diseaseName: string
@@ -15,7 +14,7 @@ interface AnalysisResult {
 const PRESET_SAMPLES = [
   {
     id: 'sample-ho-tieu',
-    label: 'Mẫu 1: Vàng lá thối rễ tiêu',
+    label: 'Mẫu 1: Vàng lá tiêu Vĩnh Linh',
     crop: 'Hồ tiêu Vĩnh Linh',
     imageUrl: 'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?w=600&auto=format&fit=crop&q=80',
     result: {
@@ -36,7 +35,7 @@ const PRESET_SAMPLES = [
   {
     id: 'sample-ca-phe',
     label: 'Mẫu 2: Đốm thán thư cà phê',
-    crop: 'Cà phê Arabica Khe Sanh',
+    crop: 'Cà phê Khe Sanh',
     imageUrl: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop&q=80',
     result: {
       diseaseName: 'Bệnh thán thư cành và quả cà phê',
@@ -96,7 +95,7 @@ export function ImageUploader() {
     setTimeout(() => {
       setAnalysis(preset.result)
       setAnalyzing(false)
-    }, 900)
+    }, 700)
   }
 
   function runAnalysis(fileName: string) {
@@ -118,13 +117,13 @@ export function ImageUploader() {
         suggestedPrompt: `Tôi vừa chụp ảnh lá cây có dấu hiệu đốm vàng nâu và suy giảm diệp lục. Hãy phân tích các nguyên nhân phổ biến và hướng dẫn cách xử lý hữu cơ an toàn?`
       })
       setAnalyzing(false)
-    }, 1200)
+    }, 900)
   }
 
   return (
     <div className="space-y-6">
       {/* Upload Zone */}
-      <div className="rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/50 p-6 text-center transition-all hover:border-emerald-500">
+      <div className="rounded-lg border-2 border-dashed border-primary-300 bg-background-100 p-6 md:p-8 text-center transition-all hover:border-primary-500">
         <input
           ref={fileInputRef}
           type="file"
@@ -133,31 +132,31 @@ export function ImageUploader() {
           onChange={handleFile}
         />
 
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-[#2f6b3a]">
-          <Icon name="camera" size={32} />
+        <div className="w-16 h-16 mx-auto flex items-center justify-center rounded-lg bg-accent-100 text-accent-700 mb-4">
+          <i className="ri-camera-lens-line text-3xl" />
         </div>
 
-        <h3 className="mt-3 text-base font-bold text-gray-900">
-          Chụp ảnh hoặc tải lên hình ảnh lá cây bị bệnh
+        <h3 className="font-heading font-semibold text-lg text-foreground-950">
+          Chụp hoặc tải ảnh lá, cây, quả
         </h3>
-        <p className="mt-1 text-xs text-gray-600 max-w-md mx-auto">
-          Hỗ trợ định dạng JPG, PNG hoặc chụp trực tiếp từ camera điện thoại. AI phân tích các tổn thương trên lá, cành và quả.
+        <p className="mt-1 text-sm text-foreground-600 max-w-md mx-auto leading-relaxed">
+          AI phân tích dấu hiệu bất thường, đưa ra khả năng nguyên nhân và hướng xử lý phù hợp.
         </p>
 
-        <div className="mt-4 flex flex-wrap justify-center gap-3">
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 rounded-xl bg-[#2f6b3a] px-4 py-2.5 text-xs font-bold text-white shadow hover:bg-[#1f4a28] transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-primary-500 text-background-50 text-sm font-semibold hover:bg-primary-600 transition-colors cursor-pointer"
           >
-            <Icon name="upload" size={16} />
-            <span>Tải ảnh từ máy / Chụp ảnh</span>
+            <i className="ri-upload-2-line text-lg" />
+            <span>Tải ảnh lên / Chụp ảnh</span>
           </button>
         </div>
 
-        {/* Preset sample buttons */}
-        <div className="mt-6 border-t border-emerald-200/60 pt-4">
-          <p className="text-xs font-semibold text-emerald-800 mb-2">
+        {/* Presets */}
+        <div className="mt-6 border-t border-background-200/80 pt-4">
+          <p className="text-xs font-semibold text-foreground-700 mb-2.5">
             Hoặc thử nhanh với 3 ảnh mẫu sâu bệnh điển hình tại Quảng Trị:
           </p>
           <div className="flex flex-wrap justify-center gap-2">
@@ -166,7 +165,7 @@ export function ImageUploader() {
                 key={sample.id}
                 type="button"
                 onClick={() => pickPreset(sample)}
-                className="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900 shadow-sm hover:bg-emerald-100 transition-colors"
+                className="px-3 py-1.5 rounded-md border border-background-200 bg-background-50 text-xs font-medium text-foreground-700 hover:bg-background-200 transition-colors cursor-pointer"
               >
                 {sample.label}
               </button>
@@ -177,10 +176,10 @@ export function ImageUploader() {
 
       {/* Preview & Results */}
       {(selectedImage || analyzing) && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 rounded-2xl border border-emerald-900/10 bg-white p-6 shadow-sm">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 rounded-lg border border-background-200 bg-background-50 p-6 md:p-8">
           {/* Left Preview */}
           <div className="lg:col-span-5 flex flex-col items-center">
-            <div className="relative aspect-video sm:aspect-square w-full overflow-hidden rounded-xl bg-gray-100 border border-gray-200">
+            <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-background-100 border border-background-200">
               {selectedImage && (
                 <img
                   src={selectedImage}
@@ -189,77 +188,69 @@ export function ImageUploader() {
                 />
               )}
               {analyzing && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-white backdrop-blur-xs">
-                  <div className="h-10 w-10 animate-spin rounded-full border-3 border-white border-t-transparent mb-3" />
-                  <p className="text-xs font-semibold">AI đang quét triệu chứng lá...</p>
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-background-50 backdrop-blur-xs">
+                  <div className="h-10 w-10 animate-spin rounded-full border-3 border-background-50 border-t-transparent mb-3" />
+                  <p className="text-xs font-semibold">AI đang phân tích triệu chứng...</p>
                 </div>
               )}
             </div>
-            <p className="mt-2 text-[11px] text-gray-500 text-center">
-              Ảnh quét lá thực địa · Thuật toán nhận diện đặc trưng thị giác
-            </p>
           </div>
 
           {/* Right Diagnosis */}
           <div className="lg:col-span-7 flex flex-col justify-between">
             {analysis ? (
               <div className="space-y-4">
-                <div className="flex items-start justify-between gap-2 border-b border-gray-100 pb-3">
+                <div className="flex items-start justify-between gap-2 border-b border-background-200 pb-3">
                   <div>
-                    <span className="inline-block rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
+                    <span className="px-2.5 py-0.5 rounded-full bg-secondary-100 text-secondary-800 text-xs font-semibold">
                       {analysis.cropName}
                     </span>
-                    <h4 className="mt-1 text-lg font-bold text-gray-900">
+                    <h4 className="font-heading font-bold text-xl text-foreground-950 mt-1">
                       {analysis.diseaseName}
                     </h4>
-                    <p className="text-xs italic text-gray-500">{analysis.scientificName}</p>
+                    <p className="text-xs italic text-foreground-500">{analysis.scientificName}</p>
                   </div>
                   <div className="text-right">
-                    <span className="text-xl font-extrabold text-[#2f6b3a]">
+                    <span className="font-heading font-bold text-2xl text-primary-700">
                       {analysis.confidence}%
                     </span>
-                    <p className="text-[10px] text-gray-500 font-medium">Độ khớp triệu chứng</p>
+                    <p className="text-[10px] text-foreground-500">Độ khớp triệu chứng</p>
                   </div>
                 </div>
 
                 <div>
-                  <h5 className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+                  <h5 className="text-xs font-semibold uppercase tracking-wider text-foreground-700 mb-1.5">
                     Dấu hiệu phát hiện trên ảnh:
                   </h5>
-                  <ul className="space-y-1 text-xs text-gray-700">
+                  <ul className="space-y-1 text-xs text-foreground-600">
                     {analysis.detectedFeatures.map((feat, idx) => (
-                      <li key={idx} className="flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 shrink-0" />
+                      <li key={idx} className="flex items-center gap-2">
+                        <i className="ri-checkbox-circle-fill text-secondary-600 text-sm" />
                         <span>{feat}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="rounded-xl bg-emerald-50 p-3 border border-emerald-200/80 text-xs text-emerald-900">
-                  <div className="flex items-center gap-1.5 font-bold text-[#2f6b3a] mb-1">
-                    <Icon name="shield" size={15} />
-                    <span>Khuyến nghị xử lý sinh học ban đầu:</span>
-                  </div>
+                <div className="p-3.5 rounded-lg bg-secondary-50 border border-secondary-200/70 text-xs text-foreground-700">
+                  <p className="font-semibold text-secondary-800 mb-1 flex items-center gap-1.5">
+                    <i className="ri-shield-check-line text-sm" /> Khuyến nghị xử lý sinh học ban đầu:
+                  </p>
                   <p className="leading-relaxed">{analysis.bioAdvice}</p>
                 </div>
 
-                {/* CTA to AI Chat with prefilled question */}
                 <div className="pt-2">
                   <a
                     href={`#/tro-ly-ai?q=${encodeURIComponent(analysis.suggestedPrompt)}`}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2f6b3a] py-3 text-sm font-bold text-white shadow hover:bg-[#1f4a28] transition-colors"
+                    className="inline-flex w-full items-center justify-center gap-2 px-5 py-3 rounded-md bg-primary-500 text-background-50 font-semibold hover:bg-primary-600 transition-colors text-sm cursor-pointer shadow-xs"
                   >
-                    <Icon name="sparkles" size={18} />
-                    <span>Hỏi Trợ Lý AI Chi Tiết Cách Xử Lý</span>
+                    <i className="ri-robot-2-line text-lg" />
+                    <span>Hỏi trợ lý AI chi tiết cách xử lý</span>
                   </a>
-                  <p className="mt-1.5 text-center text-[11px] text-gray-500">
-                    Bấm để chuyển triệu chứng này sang khung chat và nghe AI phân tích phác đồ điều trị
-                  </p>
                 </div>
               </div>
             ) : (
-              <div className="flex h-full items-center justify-center p-6 text-center text-sm text-gray-500">
+              <div className="flex h-full items-center justify-center p-6 text-center text-sm text-foreground-500">
                 Chờ tải ảnh để xem kết quả chẩn đoán...
               </div>
             )}

@@ -1,532 +1,520 @@
-import { useState } from 'react'
-import { Icon } from '../components/Icon'
-import { CROPS_DATA, type CropItem } from '../data/cropsData'
-import { KNOWLEDGE_ARTICLES } from '../data/knowledgeData'
-import { PESTS_DATA, PEST_SYMPTOMS_MAP, type PestItem } from '../data/pestsData'
-import { DISTRICTS_WEATHER, FIVE_DAY_FORECAST, TOP_3_FARMING_TASKS } from '../data/weatherData'
+import { CROPS_DATA } from '../data/cropsData'
 
 interface Props {
   onOpenLogin: () => void
 }
 
+const STATS = [
+  { value: '8+', label: 'Cây trồng chủ lực' },
+  { value: '24/7', label: 'Trợ lý AI sẵn sàng' },
+  { value: '100%', label: 'Tiếng Việt dễ hiểu' },
+]
+
+const NINE_FUNCTIONS = [
+  {
+    icon: 'ri-robot-2-line',
+    title: 'Trợ lý AI nông nghiệp',
+    desc: 'Hỏi đáp về cây trồng, vật nuôi, hướng dẫn kỹ thuật canh tác và phân tích vấn đề bạn mô tả.',
+    to: '#/tro-ly-ai',
+    tone: 'primary' as const,
+  },
+  {
+    icon: 'ri-camera-lens-line',
+    title: 'Nhận diện hình ảnh',
+    desc: 'Chụp hoặc tải ảnh lá, cây, quả để AI phân tích dấu hiệu bất thường và gợi ý hướng xử lý.',
+    to: '#/nhan-dien-anh',
+    tone: 'accent' as const,
+  },
+  {
+    icon: 'ri-plant-line',
+    title: 'Thư viện cây trồng',
+    desc: 'Lúa, hồ tiêu, cà phê, cao su, sắn, ngô, rau màu, cây ăn quả và cây trồng phổ biến tại Quảng Trị.',
+    to: '#/cay-trong',
+    tone: 'primary' as const,
+  },
+  {
+    icon: 'ri-sun-cloudy-line',
+    title: 'Thông tin thời tiết',
+    desc: 'Thời tiết Quảng Trị, cảnh báo điều kiện bất lợi và gợi ý công việc nông nghiệp theo ngày.',
+    to: '#/thoi-tiet',
+    tone: 'secondary' as const,
+  },
+  {
+    icon: 'ri-bug-2-line',
+    title: 'Tra cứu sâu bệnh',
+    desc: 'Tìm theo cây hoặc theo triệu chứng, xem hình minh họa và biện pháp phòng ngừa hiệu quả.',
+    to: '#/sau-benh',
+    tone: 'accent' as const,
+  },
+  {
+    icon: 'ri-book-open-line',
+    title: 'Kho kiến thức',
+    desc: 'Kỹ thuật trồng, chăm sóc, thu hoạch, bảo quản, phòng trừ sâu bệnh và canh tác bền vững.',
+    to: '#/kien-thuc',
+    tone: 'primary' as const,
+  },
+  {
+    icon: 'ri-user-star-line',
+    title: 'Tài khoản người dùng',
+    desc: 'Đăng nhập Google, lưu lịch sử hỏi đáp, cây trồng quan tâm và kết quả phân tích hình ảnh.',
+    to: '#/dang-nhap',
+    tone: 'secondary' as const,
+  },
+  {
+    icon: 'ri-admin-line',
+    title: 'Trang quản trị',
+    desc: 'Quản lý người dùng, bài viết, dữ liệu cây trồng, câu hỏi thường gặp và thống kê lượt dùng AI.',
+    to: '#/tro-ly-ai',
+    tone: 'accent' as const,
+  },
+]
+
+const TONE_CLASSES = {
+  primary: 'bg-primary-100 text-primary-700',
+  accent: 'bg-accent-100 text-accent-700',
+  secondary: 'bg-secondary-100 text-secondary-700',
+}
+
+const FIVE_DAY_FORECAST = [
+  { day: 'Hôm nay', icon: 'ri-sun-line', temp: '32° / 24°', note: 'Nắng ráo' },
+  { day: 'Thứ 4', icon: 'ri-sun-cloudy-line', temp: '31° / 24°', note: 'Nắng gián đoạn' },
+  { day: 'Thứ 5', icon: 'ri-cloudy-line', temp: '29° / 23°', note: 'Nhiều mây' },
+  { day: 'Thứ 6', icon: 'ri-rainy-line', temp: '27° / 23°', note: 'Mưa rào' },
+  { day: 'Thứ 7', icon: 'ri-heavy-showers-line', temp: '26° / 22°', note: 'Mưa to' },
+]
+
+const FARMING_TIPS = [
+  {
+    icon: 'ri-water-flash-line',
+    text: 'Tranh thủ phơi nông sản vào buổi sáng trong 2 ngày đầu tuần.',
+  },
+  {
+    icon: 'ri-plant-line',
+    text: 'Bón thúc cho lúa vụ Hè Thu trước khi mưa lớn từ thứ 6.',
+  },
+  {
+    icon: 'ri-shield-cross-line',
+    text: 'Kiểm tra hệ thống thoát nước ruộng trước đợt mưa to cuối tuần.',
+  },
+]
+
+const SYMPTOM_TAGS = [
+  'Lá vàng',
+  'Đốm nâu trên lá',
+  'Cây héo rũ',
+  'Thối rễ',
+  'Sâu ăn lá',
+  'Quả bị sần',
+]
+
+const CROP_TAGS = ['Lúa', 'Hồ tiêu', 'Cà phê', 'Sắn', 'Ngô', 'Rau màu']
+
+const KNOWLEDGE_TOPICS = [
+  {
+    icon: 'ri-seedling-line',
+    title: 'Kỹ thuật trồng',
+    desc: 'Chuẩn bị giống, mật độ, mùa vụ và cách xuống giống đúng kỹ thuật.',
+  },
+  {
+    icon: 'ri-hand-heart-line',
+    title: 'Kỹ thuật chăm sóc',
+    desc: 'Tưới nước, bón phân, tỉa cành và quản lý dinh dưỡng theo giai đoạn.',
+  },
+  {
+    icon: 'ri-award-line',
+    title: 'Thu hoạch',
+    desc: 'Nhận biết độ chín, thời điểm thu hoạch và cách thu đúng chuẩn.',
+  },
+  {
+    icon: 'ri-archive-2-line',
+    title: 'Bảo quản',
+    desc: 'Sơ chế, làm khô, đóng gói và bảo quản nông sản sau thu hoạch.',
+  },
+  {
+    icon: 'ri-bug-2-line',
+    title: 'Phòng trừ sâu bệnh',
+    desc: 'Nhận biết sâu bệnh, phòng ngừa sinh học và biện pháp xử lý an toàn.',
+  },
+  {
+    icon: 'ri-earth-line',
+    title: 'Canh tác bền vững',
+    desc: 'Luân canh, hữu cơ, tiết kiệm nước và bảo vệ đất cho lâu dài.',
+  },
+]
+
 export function HomePage({ onOpenLogin }: Props) {
-  // Modal xem nhanh cây trồng từ trang chủ
-  const [selectedCrop, setSelectedCrop] = useState<CropItem | null>(null)
-  // Lọc sâu bệnh nhanh từ trang chủ
-  const [activeSymptom, setActiveSymptom] = useState<string>('all')
-  // Modal xem nhanh sâu bệnh
-  const [selectedPest, setSelectedPest] = useState<PestItem | null>(null)
-
-  const currentWeather = DISTRICTS_WEATHER['dong-ha']
-
-  // Lọc sâu bệnh
-  const filteredPests = PESTS_DATA.filter((p) => {
-    if (activeSymptom === 'all') return true
-    return p.symptomKeys.includes(activeSymptom as any)
-  }).slice(0, 4)
-
-  const featureCards = [
-    {
-      title: 'Trợ lý AI 24/7',
-      desc: 'Hỏi đáp kỹ thuật trồng trọt, phân bón, giải đáp bằng giọng nói bản địa.',
-      icon: 'sparkles',
-      href: '#/tro-ly-ai',
-      badge: 'Trọng tâm',
-      color: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    },
-    {
-      title: 'Nhận diện ảnh lá bệnh',
-      desc: 'Chụp hoặc tải ảnh lá cây, AI chẩn đoán bệnh rầy nâu, thán thư tức thì.',
-      icon: 'camera',
-      href: '#/nhan-dien-anh',
-      badge: 'Thị giác máy tính',
-      color: 'bg-teal-50 text-teal-800 border-teal-200',
-    },
-    {
-      title: 'Thư viện cây trồng',
-      desc: 'Quy trình canh tác chuẩn cho lúa hữu cơ, tiêu Vĩnh Linh, cà phê Khe Sanh.',
-      icon: 'plant',
-      href: '#/cay-trong',
-      badge: 'Chủ lực',
-      color: 'bg-green-50 text-green-800 border-green-200',
-    },
-    {
-      title: 'Thời tiết nông vụ',
-      desc: 'Dự báo chi tiết 10 huyện thị Quảng Trị kèm 3 việc làm cụ thể theo thời tiết.',
-      icon: 'sun',
-      href: '#/thoi-tiet',
-      badge: 'Hàng ngày',
-      color: 'bg-amber-50 text-amber-800 border-amber-200',
-    },
-    {
-      title: 'Tra cứu sâu bệnh & IPM',
-      desc: 'Tìm kiếm triệu chứng vàng lá, đốm nâu, biện pháp sinh học Trichoderma.',
-      icon: 'bug',
-      href: '#/sau-benh',
-      badge: 'Sinh học',
-      color: 'bg-rose-50 text-rose-800 border-rose-200',
-    },
-    {
-      title: 'Kho kiến thức canh tác',
-      desc: '6 nhóm bài viết kỹ thuật từ ngâm ủ mạ, bón phân đến bảo quản nông sản.',
-      icon: 'book',
-      href: '#/kien-thuc',
-      badge: 'Cẩm nang',
-      color: 'bg-blue-50 text-blue-800 border-blue-200',
-    },
-    {
-      title: 'Quản lý tài khoản',
-      desc: 'Nhập mã truy cập nhóm do HTX hoặc trường học cấp để lưu phiên dùng.',
-      icon: 'key',
-      onClick: onOpenLogin,
-      badge: 'Bảo mật',
-      color: 'bg-purple-50 text-purple-800 border-purple-200',
-    },
-    {
-      title: 'Trạng thái hệ thống',
-      desc: 'Kết nối mô hình RAG TF-IDF, dữ liệu khuyến nông Quảng Trị đã kiểm chứng.',
-      icon: 'activity',
-      href: '#/tro-ly-ai',
-      badge: 'Khuyến nông',
-      color: 'bg-cyan-50 text-cyan-800 border-cyan-200',
-    },
-    {
-      title: 'Khám phá mùa vụ',
-      desc: 'Theo dõi lịch xuống giống lúa Đông Xuân, Hè Thu và phòng ngừa rét hại.',
-      icon: 'compass',
-      href: '#/cay-trong',
-      badge: 'Mùa vụ',
-      color: 'bg-lime-50 text-lime-800 border-lime-200',
-    },
-  ]
+  const crops = CROPS_DATA.slice(0, 8)
 
   return (
-    <div className="space-y-16 py-6 sm:space-y-24 sm:py-10">
+    <div className="w-full">
       {/* ============================================================== */}
-      {/* 1. HERO SECTION                                                */}
+      {/* 1. HERO SECTION (ns)                                           */}
       {/* ============================================================== */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          {/* Left Text */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100/90 px-3.5 py-1 text-xs font-bold text-[#2f6b3a] border border-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-600 animate-ping" />
-              <span>Nền Tảng Trợ Lý Nông Nghiệp AI Quảng Trị</span>
-            </div>
-
-            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-5xl lg:text-[42px] leading-tight font-serif">
-              Nông Nghiệp AI Quảng Trị
-              <span className="block mt-1 text-[#2f6b3a] text-2xl sm:text-4xl font-sans font-bold">
+      <section className="relative w-full h-[560px] md:h-[680px] overflow-hidden">
+        <img
+          src="https://static.readdy.ai/image/cacfdc2647204d1eb6a25d03344b94e3/288574c3b5f069299d7bc87701e141cd.jpeg"
+          alt="Nông dân Quảng Trị ứng dụng trợ lý AI nông nghiệp trên điện thoại giữa cánh đồng"
+          title="Nông Nghiệp AI Quảng Trị"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/30 to-black/50" />
+        <div className="relative z-10 w-full h-full flex items-center">
+          <div className="w-full px-4 md:px-8">
+            <div className="max-w-3xl animate-fade-up">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-background-50/15 backdrop-blur border border-background-50/30 text-background-50 text-xs md:text-sm font-medium mb-5">
+                <i className="ri-plant-line" />
                 Trợ lý AI nông nghiệp cho Quảng Trị
               </span>
-            </h1>
 
-            <p className="text-base text-gray-700 sm:text-lg leading-relaxed max-w-2xl">
-              Đồng hành cùng bà con nông dân và hợp tác xã Quảng Trị: Chẩn đoán sâu bệnh tức thì qua ảnh chụp,
-              tư vấn kỹ thuật canh tác lúa, hồ tiêu, cà phê theo thổ nhưỡng địa phương và cập nhật thời tiết nông vụ chuẩn xác.
-            </p>
+              <h1 className="font-heading font-extrabold text-background-50 text-3xl md:text-5xl lg:text-6xl leading-tight mb-5">
+                NÔNG NGHIỆP AI
+                <br className="hidden sm:block" /> QUẢNG TRỊ
+              </h1>
 
-            {/* 2 CTA Buttons */}
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <a
-                href="#/tro-ly-ai"
-                className="flex items-center gap-2 rounded-xl bg-[#2f6b3a] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 hover:bg-[#1f4a28] hover:shadow-xl transition-all"
-              >
-                <Icon name="sparkles" size={18} />
-                <span>Hỏi trợ lý AI</span>
-              </a>
-
-              <a
-                href="#/nhan-dien-anh"
-                className="flex items-center gap-2 rounded-xl border-2 border-[#2f6b3a] bg-white px-6 py-3.5 text-sm font-bold text-[#2f6b3a] shadow-sm hover:bg-emerald-50 transition-all"
-              >
-                <Icon name="camera" size={18} />
-                <span>Chụp ảnh lá, cây</span>
-              </a>
-            </div>
-
-            {/* 3 Metrics */}
-            <div className="grid grid-cols-3 gap-4 border-t border-gray-200 pt-6">
-              <div className="space-y-0.5">
-                <p className="text-2xl font-extrabold text-[#2f6b3a] sm:text-3xl">12+</p>
-                <p className="text-xs font-semibold text-gray-600">Cây trồng chủ lực</p>
-                <p className="text-[11px] text-gray-500">Tiêu, Lúa, Cà phê, Sắn...</p>
-              </div>
-              <div className="space-y-0.5">
-                <p className="text-2xl font-extrabold text-[#2f6b3a] sm:text-3xl">24/7</p>
-                <p className="text-xs font-semibold text-gray-600">Trợ lý AI sẵn sàng</p>
-                <p className="text-[11px] text-gray-500">Giọng nói & Văn bản</p>
-              </div>
-              <div className="space-y-0.5">
-                <p className="text-2xl font-extrabold text-[#2f6b3a] sm:text-3xl">100%</p>
-                <p className="text-xs font-semibold text-gray-600">Tiếng Việt dễ hiểu</p>
-                <p className="text-[11px] text-gray-500">Chuẩn hóa cho nhà nông</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Image Banner */}
-          <div className="lg:col-span-5">
-            <div className="relative mx-auto max-w-md lg:max-w-none">
-              <div className="relative overflow-hidden rounded-3xl shadow-2xl border-4 border-white bg-emerald-900/10">
-                <img
-                  src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=800&auto=format&fit=crop&q=80"
-                  alt="Cánh đồng nông nghiệp Quảng Trị"
-                  className="h-96 w-full object-cover lg:h-[460px]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                {/* Floating badge */}
-                <div className="absolute bottom-6 left-6 right-6 rounded-2xl bg-white/95 p-4 shadow-lg backdrop-blur-sm border border-emerald-100">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-[#2f6b3a]">
-                      <Icon name="logo" size={26} />
-                    </span>
-                    <div>
-                      <p className="text-xs font-bold text-gray-900">Quảng Trị SmartAgri AI</p>
-                      <p className="text-[11px] text-gray-600">
-                        Áp dụng tại Vĩnh Linh, Gio Linh, Hướng Hóa, Hải Lăng, Cam Lộ...
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* 2. 9 CHỨC NĂNG CHÍNH                                           */}
-      {/* ============================================================== */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto space-y-2 mb-10">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-[#2f6b3a]">
-            Tiện Ích Trực Tuyến
-          </span>
-          <h2 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-            9 Chức Năng Nông Nghiệp Thông Minh
-          </h2>
-          <p className="text-sm text-gray-600">
-            Hệ sinh thái tiện ích tích hợp toàn diện phục vụ nông dân, khuyến nông viên và doanh nghiệp.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featureCards.map((card, idx) => {
-            const Content = (
-              <div
-                className={`relative flex flex-col justify-between rounded-2xl border p-5 shadow-xs transition-all hover:shadow-md hover:-translate-y-0.5 ${card.color} h-full`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/90 shadow-xs">
-                      <Icon name={card.icon} size={20} />
-                    </span>
-                    <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-bold shadow-2xs">
-                      {card.badge}
-                    </span>
-                  </div>
-                  <h3 className="mt-4 text-base font-bold text-gray-900">{card.title}</h3>
-                  <p className="mt-1 text-xs text-gray-600 leading-relaxed">{card.desc}</p>
-                </div>
-                <div className="mt-4 flex items-center gap-1 text-xs font-bold text-[#2f6b3a]">
-                  <span>Mở phân hệ</span>
-                  <Icon name="arrow-right" size={14} />
-                </div>
-              </div>
-            )
-
-            if (card.onClick) {
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={card.onClick}
-                  className="text-left w-full h-full block"
-                >
-                  {Content}
-                </button>
-              )
-            }
-
-            return (
-              <a key={idx} href={card.href} className="block h-full">
-                {Content}
-              </a>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* 3. THƯ VIỆN CÂY TRỒNG                                          */}
-      {/* ============================================================== */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#2f6b3a]">
-              Thổ Nhưỡng &amp; Khí Hậu
-            </span>
-            <h2 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-              Thư Viện Cây Trồng Chủ Lực Quảng Trị
-            </h2>
-            <p className="text-sm text-gray-600 mt-1">
-              Quy trình kỹ thuật chi tiết theo đặc thù từng vùng gò đồi, đồng bằng và miền núi.
-            </p>
-          </div>
-          <a
-            href="#/cay-trong"
-            className="flex items-center gap-1 text-xs font-bold text-[#2f6b3a] hover:underline"
-          >
-            <span>Xem tất cả danh mục cây trồng</span>
-            <Icon name="arrow-right" size={14} />
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {CROPS_DATA.slice(0, 6).map((crop) => (
-            <div
-              key={crop.id}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs transition-all hover:shadow-lg hover:border-emerald-300"
-            >
-              <div className="relative h-48 w-full overflow-hidden bg-gray-100">
-                <img
-                  src={crop.imageUrl}
-                  alt={crop.name}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <span className="absolute top-3 right-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-[#2f6b3a] shadow-xs">
-                  {crop.categoryLabel}
-                </span>
-                <span className="absolute bottom-3 left-3 rounded-md bg-black/65 px-2 py-0.5 text-[11px] font-medium text-white">
-                  {crop.regions[0]}
-                </span>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-5 space-y-3">
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900 group-hover:text-[#2f6b3a] transition-colors">
-                    {crop.name}
-                  </h3>
-                  <p className="text-xs italic text-gray-500">{crop.scientificName}</p>
-                  <p className="mt-2 text-xs text-gray-600 line-clamp-2 leading-relaxed">
-                    {crop.summary}
-                  </p>
-                </div>
-
-                <div className="border-t border-gray-100 pt-3 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-emerald-800">
-                    Năng suất: {crop.yield}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCrop(crop)}
-                    className="font-bold text-[#2f6b3a] hover:underline"
-                  >
-                    Xem chi tiết
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* 4. TRÍ TUỆ NHÂN TẠO (AI HIGHLIGHT)                              */}
-      {/* ============================================================== */}
-      <section className="bg-gradient-to-br from-[#23582c] to-[#173b1d] py-16 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2 mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-              Công Nghệ Đột Phá
-            </span>
-            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              2 Phương Thức Tương Tác Trí Tuệ Nhân Tạo
-            </h2>
-            <p className="text-sm text-emerald-100/80">
-              Thiết kế đơn giản, thân thiện cho mọi đối tượng từ nông dân lớn tuổi đến học sinh và cán bộ kỹ thuật.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-            {/* Box 1: Voice & Chat */}
-            <div className="rounded-3xl border border-emerald-500/30 bg-white/10 p-8 backdrop-blur-md flex flex-col justify-between">
-              <div>
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-400 text-emerald-950 shadow-md mb-6">
-                  <Icon name="mic" size={28} />
-                </div>
-                <h3 className="text-xl font-bold text-white">1. Hỏi đáp bằng lời nói &amp; chữ viết</h3>
-                <p className="mt-2 text-sm text-emerald-100 leading-relaxed">
-                  Bấm nút micro trên điện thoại và nói tự nhiên bằng tiếng Việt. Trợ lý AI nghe hiểu, trích dẫn tài liệu
-                  khuyến nông chính xác và có nút "Nghe" đọc to câu trả lời cho bà con thuận tiện khi đang làm vườn.
-                </p>
-                <div className="mt-4 rounded-xl bg-black/20 p-3 text-xs text-emerald-200 border border-emerald-400/20">
-                  <p className="font-semibold text-white">Ví dụ câu hỏi mẫu:</p>
-                  <p className="italic mt-1">"Hồ tiêu Vĩnh Linh đang bị vàng lá thối rễ, tôi nên xử lý Trichoderma thế nào?"</p>
-                </div>
-              </div>
-              <div className="mt-6">
-                <a
-                  href="#/tro-ly-ai"
-                  className="flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-bold text-emerald-950 shadow hover:bg-emerald-100 transition-colors"
-                >
-                  <Icon name="sparkles" size={16} />
-                  <span>Trò Chuyện Ngay Với AI</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Box 2: Image Recognition */}
-            <div className="rounded-3xl border border-emerald-500/30 bg-white/10 p-8 backdrop-blur-md flex flex-col justify-between">
-              <div>
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-300 text-teal-950 shadow-md mb-6">
-                  <Icon name="camera" size={28} />
-                </div>
-                <h3 className="text-xl font-bold text-white">2. Gửi ảnh lá chẩn đoán sâu bệnh</h3>
-                <p className="mt-2 text-sm text-emerald-100 leading-relaxed">
-                  Chụp ảnh lá cây bị đốm, cháy rầy hoặc khảm lá bằng điện thoại. AI phân tích các đặc trưng thị giác,
-                  đối chiếu bộ dữ liệu dịch hại Quảng Trị và gợi ý phác đồ phòng ngừa sinh học IPM kịp thời.
-                </p>
-                <div className="mt-4 rounded-xl bg-black/20 p-3 text-xs text-emerald-200 border border-emerald-400/20">
-                  <p className="font-semibold text-white">Độ chính xác cao:</p>
-                  <p className="mt-1">Nhận diện rầy nâu hại lúa, bệnh chết nhanh hồ tiêu, thán thư cà phê Khe Sanh...</p>
-                </div>
-              </div>
-              <div className="mt-6">
-                <a
-                  href="#/nhan-dien-anh"
-                  className="flex items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-xs font-bold text-emerald-950 shadow hover:bg-emerald-300 transition-colors"
-                >
-                  <Icon name="camera" size={16} />
-                  <span>Tải Ảnh Chẩn Đoán Bệnh</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* 5. THỜI TIẾT QUẢNG TRỊ HÔM NAY                                 */}
-      {/* ============================================================== */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#2f6b3a]">
-              Khí Tượng Nông Vụ
-            </span>
-            <h2 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-              Thời Tiết Quảng Trị Hôm Nay
-            </h2>
-            <p className="text-sm text-gray-600 mt-1">
-              Dữ liệu khí tượng cập nhật liên tục kèm khuyến nghị việc cần làm ngoài đồng ruộng.
-            </p>
-          </div>
-          <a
-            href="#/thoi-tiet"
-            className="flex items-center gap-1 text-xs font-bold text-[#2f6b3a] hover:underline"
-          >
-            <span>Dự báo 10 huyện thị</span>
-            <Icon name="arrow-right" size={14} />
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Main Weather Card */}
-          <div className="lg:col-span-5 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/30 p-6 shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-xl font-bold text-gray-900">{currentWeather.name}</h3>
-                  <p className="text-xs text-gray-500">Cập nhật: {currentWeather.updateTime}</p>
-                </div>
-                <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-[#2f6b3a]">
-                  {currentWeather.condition}
-                </span>
-              </div>
-
-              <div className="mt-6 flex items-center gap-4">
-                <span className="text-5xl font-extrabold text-[#2f6b3a]">{currentWeather.temp}°C</span>
-                <div className="text-xs text-gray-600 space-y-0.5">
-                  <p>Cảm giác như: <span className="font-bold text-gray-900">{currentWeather.feelsLike}°C</span></p>
-                  <p>Độ ẩm đất/không khí: <span className="font-bold text-gray-900">{currentWeather.humidity}%</span></p>
-                  <p>Chỉ số UV: <span className="font-bold text-gray-900">{currentWeather.uvIndex} (Cao)</span></p>
-                </div>
-              </div>
-
-              <div className="mt-6 grid grid-cols-3 gap-2 border-t border-emerald-100 pt-4 text-center">
-                <div className="rounded-lg bg-white p-2 border border-emerald-100">
-                  <p className="text-[10px] text-gray-500">Gió</p>
-                  <p className="text-xs font-bold text-gray-900">{currentWeather.windSpeedKmh} km/h</p>
-                </div>
-                <div className="rounded-lg bg-white p-2 border border-emerald-100">
-                  <p className="text-[10px] text-gray-500">Lượng mưa</p>
-                  <p className="text-xs font-bold text-gray-900">{currentWeather.rainfallMm} mm</p>
-                </div>
-                <div className="rounded-lg bg-white p-2 border border-emerald-100">
-                  <p className="text-[10px] text-gray-500">Không khí</p>
-                  <p className="text-xs font-bold text-emerald-800">AQI 38 (Tốt)</p>
-                </div>
-              </div>
-            </div>
-
-            {/* 5-day mini forecast */}
-            <div className="mt-6 border-t border-emerald-100 pt-4">
-              <p className="text-xs font-bold text-gray-700 mb-2">Dự báo 5 ngày tới:</p>
-              <div className="grid grid-cols-5 gap-1.5 text-center">
-                {FIVE_DAY_FORECAST.slice(0, 5).map((f, i) => (
-                  <div key={i} className="rounded-lg bg-white/80 p-2 border border-emerald-50 text-[11px]">
-                    <p className="font-medium text-gray-500">{f.day}</p>
-                    <p className="my-1 font-bold text-[#2f6b3a]">{f.tempMax}°</p>
-                    <p className="text-[10px] text-blue-600">{f.rainProbability}% mưa</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Farming recommendations */}
-          <div className="lg:col-span-7 flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 shadow-xs">
-            <div>
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                <Icon name="check-circle" size={20} className="text-[#2f6b3a]" />
-                <span>3 Gợi Ý Công Việc Đồng Án Cụ Thể Theo Thời Tiết</span>
-              </h3>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Khuyến cáo kỹ thuật phù hợp với điều kiện nhiệt độ và độ ẩm hôm nay tại Quảng Trị.
+              <p className="text-background-100 text-base md:text-lg leading-relaxed max-w-2xl mb-8">
+                Hỏi đáp kỹ thuật canh tác, nhận diện sâu bệnh qua ảnh, tra cứu cây trồng và thời tiết
+                — tất cả bằng tiếng Việt dễ hiểu, ngay trên điện thoại của bạn.
               </p>
 
-              <div className="mt-5 space-y-3.5">
-                {TOP_3_FARMING_TASKS.map((task, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4 transition-colors hover:bg-emerald-50"
-                  >
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2f6b3a] text-white text-[11px] font-bold">
-                          {idx + 1}
-                        </span>
-                        <span>{task.title}</span>
-                      </h4>
-                      <span className="rounded-md bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200">
-                        {task.tag}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-xs text-gray-600 leading-relaxed pl-7">
-                      {task.desc}
-                    </p>
+              <div className="flex flex-col sm:flex-row gap-3 mb-10">
+                <a
+                  href="#/tro-ly-ai"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-primary-500 text-background-50 font-semibold hover:bg-primary-600 transition-colors cursor-pointer whitespace-nowrap shadow-sm"
+                >
+                  <i className="ri-robot-2-line text-lg" />
+                  Hỏi trợ lý AI
+                </a>
+                <a
+                  href="#/nhan-dien-anh"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-background-50/10 backdrop-blur border border-background-50/40 text-background-50 font-semibold hover:bg-background-50/20 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <i className="ri-camera-lens-line text-lg" />
+                  Chụp ảnh lá, cây
+                </a>
+              </div>
+
+              <div className="flex flex-wrap gap-6 md:gap-10">
+                {STATS.map((s) => (
+                  <div key={s.label} className="flex flex-col">
+                    <span className="font-heading font-bold text-2xl md:text-3xl text-background-50">
+                      {s.value}
+                    </span>
+                    <span className="text-xs md:text-sm text-background-200">{s.label}</span>
                   </div>
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+      </section>
 
-            <div className="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-              <span>Nguồn: Đài Khí tượng Thủy văn tỉnh Quảng Trị</span>
-              <a href="#/thoi-tiet" className="font-bold text-[#2f6b3a] hover:underline">
-                Xem lịch mùa vụ chi tiết
+      {/* ============================================================== */}
+      {/* 2. CHÍN CHỨC NĂNG CHÍNH (is)                                   */}
+      {/* ============================================================== */}
+      <section className="w-full px-4 md:px-8 py-14 md:py-20 bg-background-50">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-3xl mb-10 md:mb-14">
+            <span className="inline-flex items-center gap-2 text-primary-700 text-sm font-semibold mb-3">
+              <i className="ri-apps-2-line" />
+              Chín chức năng chính
+            </span>
+            <h2 className="font-heading font-bold text-2xl md:text-4xl text-foreground-950 mb-4">
+              Một trợ lý, đủ việc ngoài đồng
+            </h2>
+            <p className="text-foreground-600 text-base md:text-lg leading-relaxed">
+              Từ hỏi đáp kỹ thuật đến nhận diện sâu bệnh và tra cứu thời tiết, mọi thứ được thiết kế
+              cho người làm nông tại Quảng Trị.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+            {NINE_FUNCTIONS.map((item) => (
+              <a
+                key={item.title}
+                href={item.to}
+                onClick={item.to === '#/dang-nhap' ? (e) => { e.preventDefault(); onOpenLogin(); } : undefined}
+                className="group p-5 md:p-6 rounded-lg bg-background-100 border border-background-200/70 hover:border-primary-300 transition-colors cursor-pointer flex flex-col justify-between"
+              >
+                <div>
+                  <span
+                    className={`w-12 h-12 flex items-center justify-center rounded-lg mb-4 ${
+                      TONE_CLASSES[item.tone]
+                    }`}
+                  >
+                    <i className={`${item.icon} text-2xl`} />
+                  </span>
+                  <h3 className="font-heading font-semibold text-base md:text-lg text-foreground-950 mb-2">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-foreground-600 leading-relaxed mb-4 flex-1">
+                    {item.desc}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary-700 mt-auto">
+                  Khám phá
+                  <i className="ri-arrow-right-line transition-transform group-hover:translate-x-1" />
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================== */}
+      {/* 3. THƯ VIỆN CÂY TRỒNG (Nu)                                      */}
+      {/* ============================================================== */}
+      <section className="w-full px-4 md:px-8 py-14 md:py-20 bg-background-100">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 md:mb-14">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 text-primary-700 text-sm font-semibold mb-3">
+                <i className="ri-plant-line" />
+                Thư viện cây trồng
+              </span>
+              <h2 className="font-heading font-bold text-2xl md:text-4xl text-foreground-950 mb-4">
+                Cây trồng phổ biến tại Quảng Trị
+              </h2>
+              <p className="text-foreground-600 text-base md:text-lg leading-relaxed">
+                Mỗi loại cây được tổng hợp mùa vụ, đất trồng, kỹ thuật chăm sóc và cách thu hoạch ngắn
+                gọn, dễ áp dụng.
+              </p>
+            </div>
+            <a
+              href="#/cay-trong"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-primary-500 text-background-50 font-semibold hover:bg-primary-600 transition-colors cursor-pointer whitespace-nowrap self-start"
+            >
+              Xem toàn bộ thư viện
+              <i className="ri-arrow-right-line" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+            {crops.map((crop) => (
+              <a
+                key={crop.id}
+                href="#/cay-trong"
+                className="group rounded-lg overflow-hidden bg-background-50 border border-background-200/70 hover:border-primary-300 transition-colors cursor-pointer flex flex-col"
+              >
+                <div className="relative w-full h-44 overflow-hidden">
+                  <img
+                    src={crop.imageUrl}
+                    alt={`${crop.name} tại Quảng Trị`}
+                    title={`${crop.name} - cây trồng Quảng Trị`}
+                    className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-background-50/90 backdrop-blur text-[11px] font-semibold text-secondary-800">
+                    {crop.categoryLabel}
+                  </span>
+                </div>
+                <div className="p-4 md:p-5 flex flex-col flex-1">
+                  <h3 className="font-heading font-semibold text-lg text-foreground-950 mb-2">
+                    {crop.name}
+                  </h3>
+                  <p className="text-sm text-foreground-600 leading-relaxed line-clamp-3 flex-1">
+                    {crop.summary}
+                  </p>
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary-700 mt-3">
+                    Xem chi tiết
+                    <i className="ri-arrow-right-line transition-transform group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================== */}
+      {/* 4. TRÍ TUỆ NHÂN TẠO (Pu)                                       */}
+      {/* ============================================================== */}
+      <section className="w-full px-4 md:px-8 py-14 md:py-20 bg-background-50">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-3xl mb-10 md:mb-14">
+            <span className="inline-flex items-center gap-2 text-accent-700 text-sm font-semibold mb-3">
+              <i className="ri-sparkling-2-line" />
+              Trí tuệ nhân tạo
+            </span>
+            <h2 className="font-heading font-bold text-2xl md:text-4xl text-foreground-950 mb-4">
+              Hỏi bằng lời, gửi bằng ảnh — AI trả lời ngay
+            </h2>
+            <p className="text-foreground-600 text-base md:text-lg leading-relaxed">
+              Hai cách để bạn nhận được hỗ trợ: kể vấn đề bằng tiếng Việt, hoặc chụp một tấm ảnh cây
+              trồng để AI phân tích.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-6">
+            {/* Box 1: Trợ lý AI */}
+            <div className="rounded-lg overflow-hidden bg-primary-950 text-background-50 flex flex-col">
+              <div className="p-6 md:p-8 flex-1">
+                <span className="w-12 h-12 flex items-center justify-center rounded-lg bg-primary-500 mb-5">
+                  <i className="ri-robot-2-line text-2xl text-background-50" />
+                </span>
+                <h3 className="font-heading font-bold text-xl md:text-2xl mb-3">
+                  Trợ lý AI nông nghiệp
+                </h3>
+                <p className="text-background-200 leading-relaxed mb-6">
+                  Hỏi về cây trồng, vật nuôi, cách bón phân, phòng bệnh hay xử lý một tình huống cụ
+                  thể ngoài đồng. AI phân tích và trả lời dễ hiểu bằng tiếng Việt.
+                </p>
+                <ul className="space-y-3 mb-8">
+                  {[
+                    'Hỏi đáp cây trồng, vật nuôi',
+                    'Hướng dẫn kỹ thuật canh tác',
+                    'Phân tích vấn đề bạn mô tả',
+                    'Trả lời tiếng Việt dễ hiểu',
+                  ].map((feature) => (
+                    <li key={feature} className="flex items-start gap-3 text-sm text-background-100">
+                      <i className="ri-checkbox-circle-fill text-secondary-300 text-lg mt-0.5" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href="#/tro-ly-ai"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-background-50 text-primary-700 font-semibold hover:bg-background-100 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <i className="ri-chat-3-line" />
+                  Bắt đầu hỏi đáp
+                </a>
+              </div>
+            </div>
+
+            {/* Box 2: Nhận diện ảnh */}
+            <div className="rounded-lg overflow-hidden bg-accent-950 text-background-50 flex flex-col">
+              <div className="p-6 md:p-8 flex-1">
+                <span className="w-12 h-12 flex items-center justify-center rounded-lg bg-accent-500 mb-5">
+                  <i className="ri-camera-lens-line text-2xl text-background-50" />
+                </span>
+                <h3 className="font-heading font-bold text-xl md:text-2xl mb-3">
+                  Nhận diện hình ảnh
+                </h3>
+                <p className="text-background-200 leading-relaxed mb-6">
+                  Chụp hoặc tải ảnh lá, cây, quả. AI phân tích dấu hiệu bất thường, đưa ra khả năng
+                  nguyên nhân và hướng xử lý phù hợp.
+                </p>
+                <ul className="space-y-3 mb-8">
+                  {[
+                    'Tải ảnh lá, cây, quả',
+                    'Phân tích dấu hiệu bất thường',
+                    'Gợi ý nguyên nhân và hướng xử lý',
+                    'Kết quả lưu vào tài khoản của bạn',
+                  ].map((feature) => (
+                    <li key={feature} className="flex items-start gap-3 text-sm text-background-100">
+                      <i className="ri-checkbox-circle-fill text-accent-300 text-lg mt-0.5" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href="#/nhan-dien-anh"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-background-50 text-accent-700 font-semibold hover:bg-background-100 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <i className="ri-upload-2-line" />
+                  Tải ảnh phân tích
+                </a>
+              </div>
+              <div className="px-6 md:px-8 py-4 bg-accent-900 flex items-start gap-2">
+                <i className="ri-alert-line text-accent-300 mt-0.5" />
+                <p className="text-xs text-background-200 leading-relaxed">
+                  AI chỉ hỗ trợ tham khảo, không thay thế chuyên gia nông nghiệp. Với bệnh nguy hiểm,
+                  hãy liên hệ cán bộ khuyến nông.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================== */}
+      {/* 5. THÔNG TIN THỜI TIẾT (Lu)                                     */}
+      {/* ============================================================== */}
+      <section className="w-full px-4 md:px-8 py-14 md:py-20 bg-background-100">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-3xl mb-10 md:mb-14">
+            <span className="inline-flex items-center gap-2 text-secondary-700 text-sm font-semibold mb-3">
+              <i className="ri-sun-cloudy-line" />
+              Thông tin thời tiết
+            </span>
+            <h2 className="font-heading font-bold text-2xl md:text-4xl text-foreground-950 mb-4">
+              Thời tiết Quảng Trị hôm nay
+            </h2>
+            <p className="text-foreground-600 text-base md:text-lg leading-relaxed">
+              Cảnh báo điều kiện bất lợi cho sản xuất và gợi ý công việc nông nghiệp theo từng ngày.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-6">
+            {/* Left Col: Dong Ha Current */}
+            <div className="rounded-lg bg-primary-950 text-background-50 p-6 md:p-8 flex flex-col justify-between">
+              <div>
+                <p className="text-background-200 text-sm mb-1">TP. Đông Hà, Quảng Trị</p>
+                <p className="text-xs text-background-300 mb-6">Cập nhật lúc 07:00</p>
+                <div className="flex items-center gap-4 mb-6">
+                  <span className="w-16 h-16 flex items-center justify-center rounded-full bg-primary-500">
+                    <i className="ri-sun-line text-4xl text-background-50" />
+                  </span>
+                  <div>
+                    <p className="font-heading font-bold text-4xl">32°</p>
+                    <p className="text-background-200 text-sm">Nắng ráo, ít mây</p>
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-background-100">
+                <span className="inline-flex items-center gap-2">
+                  <i className="ri-drop-line text-secondary-300" /> Độ ẩm 68%
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <i className="ri-windy-line text-secondary-300" /> Gió 12 km/h
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <i className="ri-sun-line text-secondary-300" /> UV 8
+                </span>
+              </div>
+            </div>
+
+            {/* Right Col: 5 days forecast & suggestions */}
+            <div className="lg:col-span-2 rounded-lg bg-background-50 border border-background-200/70 p-5 md:p-7">
+              <h3 className="font-heading font-semibold text-lg text-foreground-950 mb-5">
+                Dự báo 5 ngày tới
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-7">
+                {FIVE_DAY_FORECAST.map((item) => (
+                  <div
+                    key={item.day}
+                    className="flex flex-col items-center p-3 rounded-lg bg-background-100 border border-background-200/60 text-center"
+                  >
+                    <span className="text-xs font-semibold text-foreground-700 mb-2">{item.day}</span>
+                    <span className="w-10 h-10 flex items-center justify-center mb-2">
+                      <i className={`${item.icon} text-2xl text-accent-600`} />
+                    </span>
+                    <span className="text-sm font-semibold text-foreground-950">{item.temp}</span>
+                    <span className="text-[11px] text-foreground-500 mt-1">{item.note}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-lg bg-secondary-50 border border-secondary-200/70 p-4 md:p-5">
+                <p className="flex items-center gap-2 font-semibold text-secondary-800 text-sm mb-3">
+                  <i className="ri-task-line" />
+                  Gợi ý công việc nông nghiệp
+                </p>
+                <ul className="space-y-2.5">
+                  {FARMING_TIPS.map((tip) => (
+                    <li key={tip.text} className="flex items-start gap-3 text-sm text-foreground-700">
+                      <i className={`${tip.icon} text-secondary-600 text-lg mt-0.5 shrink-0`} />
+                      <span>{tip.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <a
+                href="#/thoi-tiet"
+                className="inline-flex items-center gap-2 mt-5 text-sm font-semibold text-primary-700 cursor-pointer hover:underline"
+              >
+                Xem chi tiết thời tiết Quảng Trị
+                <i className="ri-arrow-right-line" />
               </a>
             </div>
           </div>
@@ -534,353 +522,152 @@ export function HomePage({ onOpenLogin }: Props) {
       </section>
 
       {/* ============================================================== */}
-      {/* 6. TRA CỨU SÂU BỆNH                                            */}
+      {/* 6. TRA CỨU SÂU BỆNH (Bu)                                       */}
       {/* ============================================================== */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <section className="w-full px-4 md:px-8 py-14 md:py-20 bg-background-100">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#2f6b3a]">
-              Bảo Vệ Thực Vật Sinh Học
+            <span className="inline-flex items-center gap-2 text-accent-700 text-sm font-semibold mb-3">
+              <i className="ri-bug-2-line" />
+              Tra cứu sâu bệnh
             </span>
-            <h2 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-              Tra Cứu Nhanh Sâu Bệnh &amp; Biện Pháp IPM
+            <h2 className="font-heading font-bold text-2xl md:text-4xl text-foreground-950 mb-4">
+              Cây đang bệnh? Tra đúng, xử lý nhanh
             </h2>
-            <p className="text-sm text-gray-600 mt-1">
-              Phát hiện sớm các triệu chứng thực địa và phòng trừ bằng chế phẩm sinh học an toàn.
+            <p className="text-foreground-600 text-base md:text-lg leading-relaxed mb-6">
+              Tìm sâu bệnh theo cây trồng hoặc theo triệu chứng bạn thấy ngoài đồng. Mỗi kết quả có
+              hình minh họa và biện pháp phòng ngừa.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <a
+                href="#/sau-benh"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-primary-500 text-background-50 font-semibold hover:bg-primary-600 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <i className="ri-search-line text-lg" />
+                Tra cứu sâu bệnh
+              </a>
+              <a
+                href="#/nhan-dien-anh"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md border border-primary-300 text-primary-700 font-semibold hover:bg-primary-50 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <i className="ri-camera-lens-line text-lg" />
+                Chụp ảnh để AI xem
+              </a>
+            </div>
+          </div>
+
+          <div className="rounded-lg bg-background-50 border border-background-200/70 p-5 md:p-7">
+            <div className="mb-6">
+              <p className="text-sm font-semibold text-foreground-800 mb-3">Tìm theo triệu chứng</p>
+              <div className="flex flex-wrap gap-2">
+                {SYMPTOM_TAGS.map((tag) => (
+                  <a
+                    key={tag}
+                    href="#/sau-benh"
+                    className="px-3 py-1.5 rounded-full bg-accent-100 text-accent-800 text-sm font-medium hover:bg-accent-200 transition-colors cursor-pointer"
+                  >
+                    {tag}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-sm font-semibold text-foreground-800 mb-3">Tìm theo cây trồng</p>
+              <div className="flex flex-wrap gap-2">
+                {CROP_TAGS.map((tag) => (
+                  <a
+                    key={tag}
+                    href="#/sau-benh"
+                    className="px-3 py-1.5 rounded-full bg-primary-100 text-primary-800 text-sm font-medium hover:bg-primary-200 transition-colors cursor-pointer"
+                  >
+                    {tag}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================== */}
+      {/* 7. KHO KIẾN THỨC (Hu)                                          */}
+      {/* ============================================================== */}
+      <section className="w-full px-4 md:px-8 py-14 md:py-20 bg-background-50">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-3xl mb-10 md:mb-14">
+            <span className="inline-flex items-center gap-2 text-primary-700 text-sm font-semibold mb-3">
+              <i className="ri-book-open-line" />
+              Kho kiến thức
+            </span>
+            <h2 className="font-heading font-bold text-2xl md:text-4xl text-foreground-950 mb-4">
+              Kiến thức nông nghiệp, sắp xếp theo việc bạn cần
+            </h2>
+            <p className="text-foreground-600 text-base md:text-lg leading-relaxed">
+              Sáu nhóm chủ đề từ trồng đến bảo quản, giúp bạn tra cứu nhanh đúng phần mình đang cần.
             </p>
           </div>
-          <a
-            href="#/sau-benh"
-            className="flex items-center gap-1 text-xs font-bold text-[#2f6b3a] hover:underline"
-          >
-            <span>Kho dữ liệu sâu bệnh toàn diện</span>
-            <Icon name="arrow-right" size={14} />
-          </a>
-        </div>
 
-        {/* Symptom filter chips */}
-        <div className="flex flex-wrap items-center gap-2 mb-6">
-          <span className="text-xs font-bold text-gray-600 mr-1">Lọc theo triệu chứng:</span>
-          <button
-            type="button"
-            onClick={() => setActiveSymptom('all')}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-              activeSymptom === 'all'
-                ? 'bg-[#2f6b3a] text-white shadow-xs'
-                : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
-            }`}
-          >
-            Tất cả
-          </button>
-          {PEST_SYMPTOMS_MAP.map((sym) => (
-            <button
-              key={sym.key}
-              type="button"
-              onClick={() => setActiveSymptom(sym.key)}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                activeSymptom === sym.key
-                  ? 'bg-[#2f6b3a] text-white shadow-xs'
-                  : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              {sym.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Pest Cards */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {filteredPests.map((pest) => (
-            <div
-              key={pest.id}
-              className="group flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-xs transition-all hover:shadow-md hover:border-emerald-300"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-[#2f6b3a]">
-                    {pest.cropTarget}
-                  </span>
-                  <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800">
-                    {pest.severity === 'nguy_hiem' ? 'Nguy hiểm' : 'Cần phòng trừ'}
-                  </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+            {KNOWLEDGE_TOPICS.map((topic) => (
+              <a
+                key={topic.title}
+                href="#/kien-thuc"
+                className="group p-5 md:p-6 rounded-lg border border-background-200/70 bg-background-100 hover:border-primary-300 transition-colors cursor-pointer flex items-start gap-4"
+              >
+                <span className="w-12 h-12 flex items-center justify-center rounded-lg bg-secondary-100 text-secondary-700 shrink-0">
+                  <i className={`${topic.icon} text-2xl`} />
+                </span>
+                <div>
+                  <h3 className="font-heading font-semibold text-base md:text-lg text-foreground-950 mb-1.5">
+                    {topic.title}
+                  </h3>
+                  <p className="text-sm text-foreground-600 leading-relaxed">{topic.desc}</p>
                 </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
 
-                <h3 className="mt-3 text-base font-bold text-gray-900 group-hover:text-[#2f6b3a] transition-colors">
-                  {pest.name}
-                </h3>
-                <p className="text-[11px] italic text-gray-500">{pest.scientificName}</p>
-
-                <p className="mt-2 text-xs text-gray-600 line-clamp-3 leading-relaxed">
-                  {pest.damageDesc}
+      {/* ============================================================== */}
+      {/* 8. CTA ĐỒNG HÀNH (Uu)                                          */}
+      {/* ============================================================== */}
+      <section className="w-full px-4 md:px-8 py-14 md:py-20 bg-background-50">
+        <div className="max-w-7xl mx-auto">
+          <div className="relative overflow-hidden rounded-lg bg-primary-600">
+            <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-primary-500/40 pointer-events-none" />
+            <div className="absolute -left-10 -bottom-20 w-56 h-56 rounded-full bg-accent-500/20 pointer-events-none" />
+            <div className="relative z-10 px-6 md:px-12 py-12 md:py-16 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+              <div className="max-w-2xl">
+                <h2 className="font-heading font-bold text-2xl md:text-4xl text-background-50 mb-4">
+                  Đồng hành cùng nông dân Quảng Trị mỗi mùa vụ
+                </h2>
+                <p className="text-background-100 text-base md:text-lg leading-relaxed">
+                  Tạo tài khoản để lưu lịch sử hỏi đáp, theo dõi cây trồng quan tâm và xem lại kết quả
+                  phân tích hình ảnh bất cứ lúc nào.
                 </p>
               </div>
-
-              <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
+              <div className="flex flex-col sm:flex-row gap-3 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setSelectedPest(pest)}
-                  className="font-semibold text-gray-600 hover:text-gray-900"
+                  onClick={onOpenLogin}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-background-50 text-primary-700 font-semibold hover:bg-background-100 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  Xem triệu chứng
+                  <i className="ri-google-fill text-lg" />
+                  Đăng nhập bằng Google
                 </button>
                 <a
-                  href={`#/tro-ly-ai?q=${encodeURIComponent(pest.suggestedPrompt)}`}
-                  className="font-bold text-[#2f6b3a] hover:underline flex items-center gap-1"
+                  href="#/kien-thuc"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-primary-700 text-background-50 font-semibold hover:bg-primary-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <span>Hỏi cách trị</span>
-                  <Icon name="arrow-right" size={12} />
+                  Xem kho kiến thức
                 </a>
               </div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* 7. KHO KIẾN THỨC CANH TÁC                                     */}
-      {/* ============================================================== */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#2f6b3a]">
-              Chuyên Đề Khuyến Nông
-            </span>
-            <h2 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-              Kho Kiến Thức Canh Tác 6 Chuyên Đề
-            </h2>
-            <p className="text-sm text-gray-600 mt-1">
-              Bài viết hướng dẫn kỹ thuật từng bước chuẩn hóa từ Chi cục Trồng trọt và Bảo vệ thực vật.
-            </p>
-          </div>
-          <a
-            href="#/kien-thuc"
-            className="flex items-center gap-1 text-xs font-bold text-[#2f6b3a] hover:underline"
-          >
-            <span>Tất cả bài viết kỹ thuật</span>
-            <Icon name="arrow-right" size={14} />
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {KNOWLEDGE_ARTICLES.slice(0, 6).map((art) => (
-            <div
-              key={art.id}
-              className="flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 shadow-xs transition-all hover:shadow-md hover:border-emerald-300"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-bold text-[#2f6b3a]">
-                    {art.categoryName}
-                  </span>
-                  <span className="text-gray-500 font-medium">{art.readTime}</span>
-                </div>
-
-                <h3 className="text-base font-bold text-gray-900 line-clamp-2 leading-snug">
-                  {art.title}
-                </h3>
-
-                <p className="text-xs text-gray-600 line-clamp-3 leading-relaxed">
-                  {art.summary}
-                </p>
-              </div>
-
-              <div className="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
-                <span className="text-gray-500 truncate max-w-[180px]">
-                  {art.authorOrSource}
-                </span>
-                <a
-                  href={`#/kien-thuc?id=${art.id}`}
-                  className="font-bold text-[#2f6b3a] hover:underline shrink-0"
-                >
-                  Đọc tiếp →
-                </a>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* 8. CTA ĐỒNG HÀNH & KÊU GỌI                                     */}
-      {/* ============================================================== */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#1f4a28] via-[#2f6b3a] to-[#256d33] px-6 py-12 text-white shadow-xl sm:px-12 sm:py-16">
-          <div className="relative z-10 max-w-2xl space-y-4">
-            <span className="rounded-full bg-white/20 px-3.5 py-1 text-xs font-bold text-emerald-100">
-              Đồng Hành Cùng Nhà Nông Quảng Trị
-            </span>
-            <h2 className="text-2xl font-extrabold sm:text-4xl leading-tight">
-              Sẵn Sàng Cho Mùa Vụ Nông Nghiệp Thông Minh?
-            </h2>
-            <p className="text-sm text-emerald-100/90 leading-relaxed sm:text-base">
-              Đăng nhập với mã truy cập nhóm của hợp tác xã để kích hoạt trọn bộ tính năng trợ lý AI,
-              hoặc khám phá ngay kho dữ liệu kỹ thuật hoàn toàn miễn phí.
-            </p>
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <button
-                type="button"
-                onClick={onOpenLogin}
-                className="flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-[#1f4a28] shadow hover:bg-emerald-50 transition-colors"
-              >
-                <Icon name="key" size={18} />
-                <span>Đăng Nhập Mã Truy Cập</span>
-              </button>
-              <a
-                href="#/tro-ly-ai"
-                className="flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 px-6 py-3.5 text-sm font-bold text-white shadow hover:bg-white/20 transition-colors"
-              >
-                <Icon name="sparkles" size={18} />
-                <span>Khám Phá Trợ Lý AI</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Decorative Leaf Icon Background */}
-          <div className="absolute -right-8 -bottom-10 opacity-15 pointer-events-none text-white">
-            <Icon name="plant" size={260} />
           </div>
         </div>
       </section>
-
-      {/* Quick Modal Xem Cây Trồng */}
-      {selectedCrop && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl border border-gray-100">
-            <button
-              type="button"
-              onClick={() => setSelectedCrop(null)}
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700"
-            >
-              <Icon name="close" size={20} />
-            </button>
-
-            <div className="flex items-center gap-3 mb-4">
-              <span className="rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-bold text-[#2f6b3a]">
-                {selectedCrop.categoryLabel}
-              </span>
-              <span className="text-xs text-gray-500 font-medium">
-                Địa bàn: {selectedCrop.regions.join(', ')}
-              </span>
-            </div>
-
-            <h3 className="text-2xl font-bold text-gray-900">{selectedCrop.name}</h3>
-            <p className="text-xs italic text-gray-500 mb-4">{selectedCrop.scientificName}</p>
-
-            <div className="space-y-4 text-xs text-gray-700">
-              <div className="rounded-xl bg-emerald-50 p-3">
-                <p className="font-bold text-emerald-950">Thời vụ canh tác:</p>
-                <p className="mt-0.5">{selectedCrop.season}</p>
-              </div>
-
-              <div>
-                <p className="font-bold text-gray-900 uppercase">Quy trình bón phân:</p>
-                <ul className="mt-1 list-disc pl-5 space-y-1">
-                  {selectedCrop.fertilizing.map((f, i) => (
-                    <li key={i}>{f}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <p className="font-bold text-gray-900 uppercase">Kỹ thuật trồng:</p>
-                <ul className="mt-1 list-disc pl-5 space-y-1">
-                  {selectedCrop.plantingTechnique.map((p, i) => (
-                    <li key={i}>{p}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="mt-6 flex justify-between items-center border-t border-gray-100 pt-4">
-              <a
-                href={`#/tro-ly-ai?q=${encodeURIComponent(`Tôi muốn tìm hiểu kỹ thuật trồng và bón phân cho ${selectedCrop.name} tại Quảng Trị?`)}`}
-                className="flex items-center gap-2 rounded-xl bg-[#2f6b3a] px-4 py-2.5 text-xs font-bold text-white shadow hover:bg-[#1f4a28]"
-              >
-                <Icon name="sparkles" size={15} />
-                <span>Hỏi AI về cây trồng này</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => setSelectedCrop(null)}
-                className="rounded-xl border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-              >
-                Đóng
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Quick Modal Xem Sâu Bệnh */}
-      {selectedPest && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl border border-gray-100">
-            <button
-              type="button"
-              onClick={() => setSelectedPest(null)}
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700"
-            >
-              <Icon name="close" size={20} />
-            </button>
-
-            <span className="rounded-lg bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-800">
-              Đối tượng hại: {selectedPest.cropTarget}
-            </span>
-            <h3 className="mt-3 text-2xl font-bold text-gray-900">{selectedPest.name}</h3>
-            <p className="text-xs italic text-gray-500 mb-4">{selectedPest.scientificName}</p>
-
-            <div className="space-y-4 text-xs text-gray-700">
-              <div>
-                <p className="font-bold text-gray-900 uppercase">Triệu chứng nhận biết:</p>
-                <ul className="mt-1 list-disc pl-5 space-y-1">
-                  {selectedPest.symptoms.map((s, i) => (
-                    <li key={i}>{s}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-xl bg-emerald-50 p-3 border border-emerald-200">
-                <p className="font-bold text-emerald-950">Biện pháp sinh học phòng trừ:</p>
-                <ul className="mt-1 list-disc pl-5 space-y-1">
-                  {selectedPest.bioRemedies.map((b, i) => (
-                    <li key={i}>{b}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-xl bg-amber-50 p-3 border border-amber-200 text-amber-900">
-                <p className="font-bold">Cảnh báo hóa chất:</p>
-                <p className="mt-0.5">{selectedPest.chemicalCaution}</p>
-              </div>
-            </div>
-
-            <div className="mt-6 flex justify-between items-center border-t border-gray-100 pt-4">
-              <a
-                href={`#/tro-ly-ai?q=${encodeURIComponent(selectedPest.suggestedPrompt)}`}
-                className="flex items-center gap-2 rounded-xl bg-[#2f6b3a] px-4 py-2.5 text-xs font-bold text-white shadow hover:bg-[#1f4a28]"
-              >
-                <Icon name="sparkles" size={15} />
-                <span>Hỏi AI cách phòng trị dứt điểm</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => setSelectedPest(null)}
-                className="rounded-xl border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-              >
-                Đóng
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
