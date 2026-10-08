@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { useState, useEffect } from 'react'
 import { Chat } from '../components/Chat'
 import { RolePicker } from '../components/RolePicker'
@@ -31,28 +32,15 @@ export function AIAssistantPage({ authOn, onLogout, initialQuestion }: Props) {
   }
 
   return (
+    <>
+    <PageHeader
+      title="Trợ lý AI nông nghiệp"
+      description="Hỏi đáp về cây trồng, vật nuôi, hướng dẫn kỹ thuật canh tác và phân tích vấn đề bạn mô tả — trả lời bằng tiếng Việt dễ hiểu."
+      icon="ri-robot-2-line"
+    />
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-12 sm:px-6 lg:px-8">
-      {/* Header bar */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-background-200 pb-5">
-        <div className="flex items-center gap-3">
-          <span className="w-12 h-12 flex items-center justify-center rounded-lg bg-primary-100 text-primary-700">
-            <i className="ri-robot-2-line text-2xl" />
-          </span>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-heading font-bold text-xl sm:text-2xl text-foreground-950">
-                Trợ lý AI nông nghiệp
-              </h1>
-              <span className="px-2 py-0.5 rounded-full bg-secondary-100 text-secondary-800 text-xs font-semibold">
-                Quảng Trị 24/7
-              </span>
-            </div>
-            <p className="text-xs text-foreground-600 mt-0.5">
-              Hỏi đáp kỹ thuật canh tác, nhận diện sâu bệnh và giải đáp mọi vấn đề nông nghiệp bằng tiếng Việt.
-            </p>
-          </div>
-        </div>
-
+      {role && (
+      <div className="mb-6 flex justify-end border-b border-background-200 pb-5">
         {/* Role switch button if in chat */}
         {role && (
           <div className="flex items-center gap-2">
@@ -73,6 +61,7 @@ export function AIAssistantPage({ authOn, onLogout, initialQuestion }: Props) {
           </div>
         )}
       </div>
+      )}
 
       {/* Main chat or role selection */}
       <div className="rounded-lg border border-background-200 bg-background-50 shadow-xs overflow-hidden flex flex-col min-h-[640px]">
@@ -117,5 +106,6 @@ export function AIAssistantPage({ authOn, onLogout, initialQuestion }: Props) {
         ))}
       </div>
     </div>
+    </>
   )
 }

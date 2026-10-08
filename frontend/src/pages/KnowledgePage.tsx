@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { useState, useEffect } from 'react'
 import { Link } from '../components/Link'
 import {
@@ -30,20 +31,15 @@ export function KnowledgePage() {
   })
 
   return (
+    <>
+    <PageHeader
+      title="Kho kiến thức"
+      description="Kỹ thuật trồng, chăm sóc, thu hoạch, bảo quản, phòng trừ sâu bệnh và canh tác bền vững."
+      icon="ri-book-open-line"
+    />
     <div className="mx-auto max-w-7xl px-4 md:px-8 py-8 md:py-12 space-y-8">
       {/* Header */}
-      <div className="border-b border-background-200 pb-8">
-        <span className="inline-flex items-center gap-2 text-primary-700 text-sm font-semibold mb-3">
-          <i className="ri-book-open-line" />
-          Kho kiến thức nông nghiệp
-        </span>
-        <h1 className="font-heading font-bold text-2xl md:text-4xl text-foreground-950 mb-4">
-          Kiến thức nông nghiệp, sắp xếp theo việc bạn cần
-        </h1>
-        <p className="text-foreground-600 text-base md:text-lg leading-relaxed max-w-3xl">
-          Sáu nhóm chủ đề từ trồng đến bảo quản, giúp bạn tra cứu nhanh đúng phần mình đang cần.
-        </p>
-
+      <div className="pb-2">
         {/* Search & Tabs */}
         <div className="mt-6 flex flex-col sm:flex-row items-center gap-4">
           <div className="relative w-full sm:w-80">
@@ -211,5 +207,6 @@ export function KnowledgePage() {
         </div>
       )}
     </div>
+    </>
   )
 }

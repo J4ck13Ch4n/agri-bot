@@ -144,7 +144,17 @@ const KNOWLEDGE_TOPICS = [
 ]
 
 export function HomePage({ onOpenLogin }: Props) {
-  const crops = CROPS_DATA.slice(0, 8)
+  const img = (id: string) => CROPS_DATA.find((c) => c.id === id)?.imageUrl ?? ''
+  const crops = [
+    { id: 'lua-huu-co', name: 'Lúa', label: 'Lương thực', summary: 'Cây lương thực chủ lực của Quảng Trị, phù hợp đồng bằng phù sa và ruộng bậc thang vùng gò đồi.', imageUrl: img('lua-huu-co') },
+    { id: 'ho-tieu-vinh-linh', name: 'Hồ tiêu', label: 'Cây công nghiệp', summary: 'Vùng trồng tiêu trọng điểm Vĩnh Linh, Gio Linh với sản phẩm có giá trị xuất khẩu cao.', imageUrl: img('ho-tieu-vinh-linh') },
+    { id: 'ca-phe-khe-sanh', name: 'Cà phê', label: 'Cây công nghiệp', summary: 'Phát triển mạnh ở vùng gò đồi Hướng Hóa, Đakrông với hướng VietGAP bền vững.', imageUrl: img('ca-phe-khe-sanh') },
+    { id: 'cao-su-cam-lo', name: 'Cao su', label: 'Cây công nghiệp', summary: 'Cây dài ngày gắn với vùng nguyên liệu Vĩnh Linh, Cam Lộ và Hải Lăng.', imageUrl: img('cao-su-cam-lo') },
+    { id: 'san-nguyen-lieu', name: 'Sắn', label: 'Lương thực', summary: 'Cây trồng cải thiện thu nhập trên đất gò đồi, xen canh và luân canh hiệu quả.', imageUrl: img('san-nguyen-lieu') },
+    { id: 'ngo-lai-sinh-khoi', name: 'Ngô', label: 'Lương thực', summary: 'Cây lương thực ngắn ngày quan trọng, phù hợp xen canh và vụ Đông trên đất 2 lúa.', imageUrl: img('ngo-lai-sinh-khoi') },
+    { id: '', name: 'Rau màu', label: 'Rau màu', summary: 'Nhóm rau ăn lá, rau ăn quả, gia vị ngắn ngày cho thu nhập nhanh tại Hải Lăng, Triệu Phong.', imageUrl: 'https://readdy.ai/api/search-image?query=Colorful%20vegetable%20garden%20with%20neat%20rows%20of%20leafy%20greens%20and%20herbs%20in%20central%20Vietnam%2C%20rich%20dark%20soil%2C%20drip%20irrigation%20lines%2C%20soft%20natural%20sunlight%2C%20editorial%20agricultural%20photography%2C%20vibrant%20natural%20colors%2C%20clean%20composition&width=600&height=450&seq=crop-raumau-01&orientation=landscape' },
+    { id: 'cay-an-qua-quang-tri', name: 'Cây ăn quả', label: 'Cây ăn quả', summary: 'Bưởi, cam, xoài, chuối và cây ăn quả bản địa phát triển tốt ở vùng gò đồi Quảng Trị.', imageUrl: img('cay-an-qua-quang-tri') },
+  ]
 
   return (
     <div className="w-full">
@@ -292,8 +302,8 @@ export function HomePage({ onOpenLogin }: Props) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
             {crops.map((crop) => (
               <Link
-                key={crop.id}
-                to={`/cay-trong/${crop.id}`}
+                key={crop.name}
+                to={crop.id ? `/cay-trong/${crop.id}` : '/cay-trong'}
                 className="group rounded-lg overflow-hidden bg-background-50 border border-background-200/70 hover:border-primary-300 transition-colors cursor-pointer flex flex-col"
               >
                 <div className="relative w-full h-44 overflow-hidden">
@@ -304,7 +314,7 @@ export function HomePage({ onOpenLogin }: Props) {
                     className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-background-50/90 backdrop-blur text-[11px] font-semibold text-secondary-800">
-                    {crop.categoryLabel}
+                    {crop.label}
                   </span>
                 </div>
                 <div className="p-4 md:p-5 flex flex-col flex-1">

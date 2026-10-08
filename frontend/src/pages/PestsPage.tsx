@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { useState } from 'react'
 import { Link } from '../components/Link'
 import { PESTS_DATA, PEST_SYMPTOMS_MAP, type PestItem } from '../data/pestsData'
@@ -37,20 +38,15 @@ export function PestsPage() {
   })
 
   return (
+    <>
+    <PageHeader
+      title="Tra cứu sâu bệnh"
+      description="Tìm theo cây trồng hoặc theo triệu chứng, xem hình minh họa và biện pháp phòng ngừa."
+      icon="ri-bug-2-line"
+    />
     <div className="mx-auto max-w-7xl px-4 md:px-8 py-8 md:py-12 space-y-8">
       {/* Header */}
-      <div className="border-b border-background-200 pb-8">
-        <span className="inline-flex items-center gap-2 text-accent-700 text-sm font-semibold mb-3">
-          <i className="ri-bug-2-line" />
-          Tra cứu sâu bệnh &amp; IPM
-        </span>
-        <h1 className="font-heading font-bold text-2xl md:text-4xl text-foreground-950 mb-4">
-          Cây đang bệnh? Tra đúng, xử lý nhanh
-        </h1>
-        <p className="text-foreground-600 text-base md:text-lg leading-relaxed max-w-3xl">
-          Tìm sâu bệnh theo cây trồng hoặc theo triệu chứng bạn thấy ngoài đồng. Mỗi kết quả có biện pháp phòng ngừa sinh học và hướng dẫn bảo vệ thực vật an toàn.
-        </p>
-
+      <div className="pb-2">
         {/* Search Input */}
         <div className="mt-6 flex flex-col sm:flex-row items-center gap-4">
           <div className="relative w-full sm:w-80">
@@ -255,5 +251,6 @@ export function PestsPage() {
         </div>
       )}
     </div>
+    </>
   )
 }

@@ -1,4 +1,5 @@
 import { ImageUploader } from '../components/ImageUploader'
+import { PageHeader } from '../components/PageHeader'
 
 export function ImageRecognitionPage() {
   const photoGuides = [
@@ -25,21 +26,13 @@ export function ImageRecognitionPage() {
   ]
 
   return (
+    <>
+    <PageHeader
+      title="Nhận diện hình ảnh"
+      description="Chụp hoặc tải ảnh lá, cây, quả để AI phân tích dấu hiệu bất thường và gợi ý nguyên nhân, hướng xử lý."
+      icon="ri-camera-lens-line"
+    />
     <div className="mx-auto max-w-5xl px-4 md:px-8 py-8 md:py-12 space-y-10">
-      {/* Header */}
-      <div className="border-b border-background-200 pb-8 text-center max-w-2xl mx-auto">
-        <span className="inline-flex items-center gap-2 text-accent-700 text-sm font-semibold mb-3">
-          <i className="ri-camera-lens-line" />
-          Nhận diện hình ảnh
-        </span>
-        <h1 className="font-heading font-bold text-2xl md:text-4xl text-foreground-950 mb-4">
-          Chẩn đoán sâu bệnh qua ảnh chụp
-        </h1>
-        <p className="text-foreground-600 text-base md:text-lg leading-relaxed">
-          Chụp hoặc tải ảnh lá, cây, quả để AI phân tích dấu hiệu bất thường và gợi ý hướng xử lý an toàn cho nông dân Quảng Trị.
-        </p>
-      </div>
-
       {/* Main Image Uploader */}
       <ImageUploader />
 
@@ -63,5 +56,6 @@ export function ImageRecognitionPage() {
         </div>
       </div>
     </div>
+    </>
   )
 }

@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { useState } from 'react'
 import { Link } from '../components/Link'
 import { CROPS_DATA, type CropItem } from '../data/cropsData'
@@ -24,20 +25,15 @@ export function CropsPage() {
   })
 
   return (
+    <>
+    <PageHeader
+      title="Thư viện cây trồng"
+      description="Lúa, hồ tiêu, cà phê, cao su, sắn, ngô, rau màu, cây ăn quả và các cây trồng phổ biến tại Quảng Trị."
+      icon="ri-plant-line"
+    />
     <div className="mx-auto max-w-7xl px-4 md:px-8 py-8 md:py-12 space-y-8">
       {/* Header */}
-      <div className="border-b border-background-200 pb-8">
-        <span className="inline-flex items-center gap-2 text-primary-700 text-sm font-semibold mb-3">
-          <i className="ri-plant-line" />
-          Thư viện cây trồng
-        </span>
-        <h1 className="font-heading font-bold text-2xl md:text-4xl text-foreground-950 mb-4">
-          Cây trồng phổ biến tại Quảng Trị
-        </h1>
-        <p className="text-foreground-600 text-base md:text-lg leading-relaxed max-w-3xl">
-          Mỗi loại cây được tổng hợp mùa vụ, đất trồng, kỹ thuật chăm sóc và cách thu hoạch ngắn gọn, dễ áp dụng.
-        </p>
-
+      <div className="pb-2">
         {/* Search & Filter */}
         <div className="mt-6 flex flex-col sm:flex-row items-center gap-4">
           <div className="relative w-full sm:w-80">
@@ -238,5 +234,6 @@ export function CropsPage() {
         </div>
       )}
     </div>
+    </>
   )
 }

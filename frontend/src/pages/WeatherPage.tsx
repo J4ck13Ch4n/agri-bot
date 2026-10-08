@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { useState } from 'react'
 import {
   DISTRICTS_WEATHER,
@@ -13,20 +14,15 @@ export function WeatherPage() {
   const current: DistrictWeather = DISTRICTS_WEATHER[selectedDistrictId] || DISTRICTS_WEATHER['dong-ha']
 
   return (
+    <>
+    <PageHeader
+      title="Thông tin thời tiết Quảng Trị"
+      description="Cảnh báo điều kiện bất lợi cho sản xuất và gợi ý công việc nông nghiệp theo thời tiết."
+      icon="ri-sun-cloudy-line"
+    />
     <div className="mx-auto max-w-7xl px-4 md:px-8 py-8 md:py-12 space-y-8">
       {/* Header */}
-      <div className="border-b border-background-200 pb-8">
-        <span className="inline-flex items-center gap-2 text-secondary-700 text-sm font-semibold mb-3">
-          <i className="ri-sun-cloudy-line" />
-          Thông tin thời tiết nông nghiệp
-        </span>
-        <h1 className="font-heading font-bold text-2xl md:text-4xl text-foreground-950 mb-4">
-          Thời tiết Quảng Trị hôm nay
-        </h1>
-        <p className="text-foreground-600 text-base md:text-lg leading-relaxed max-w-3xl">
-          Cảnh báo điều kiện thời tiết bất lợi cho sản xuất và gợi ý công việc nông nghiệp theo từng ngày tại 10 huyện thị thành phố.
-        </p>
-
+      <div className="pb-2">
         {/* District Pills */}
         <div className="mt-6 flex flex-wrap gap-2">
           {districtList.map((d) => (
@@ -114,5 +110,6 @@ export function WeatherPage() {
         </div>
       </div>
     </div>
+    </>
   )
 }
