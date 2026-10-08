@@ -306,11 +306,12 @@ export function HomePage({ onOpenLogin }: Props) {
                 to={crop.id ? `/cay-trong/${crop.id}` : '/cay-trong'}
                 className="group rounded-lg overflow-hidden bg-background-50 border border-background-200/70 hover:border-primary-300 transition-colors cursor-pointer flex flex-col"
               >
-                <div className="relative w-full h-44 overflow-hidden">
+                <div className="relative w-full h-44 overflow-hidden bg-primary-100">
                   <img
                     src={crop.imageUrl}
                     alt={`${crop.name} tại Quảng Trị`}
                     title={`${crop.name} - cây trồng Quảng Trị`}
+                  onError={(e) => { e.currentTarget.style.visibility = 'hidden' }}
                     className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-background-50/90 backdrop-blur text-[11px] font-semibold text-secondary-800">

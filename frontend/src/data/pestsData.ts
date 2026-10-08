@@ -135,7 +135,7 @@ export const PESTS_DATA: PestItem[] = [
     ],
     chemicalCaution: 'Không có thuốc hóa học trị virus. Chỉ được xử lý bọ phấn trắng bằng thuốc sinh học hoặc bẫy bả.',
     suggestedPrompt: 'Ruộng sắn Hướng Hóa bị xoăn lá vàng khảm, làm thế nào để ngăn bọ phấn trắng lây sang ruộng bên?',
-    imageUrl: 'https://images.unsplash.com/photo-1592417817098-8f3d6910985c?w=600&auto=format&fit=crop&q=80'
+    imageUrl: 'https://readdy.ai/api/search-image?query=Cassava%20field%20with%20broad%20green%20palmate%20leaves%20growing%20in%20red%20soil%20in%20central%20Vietnam%2C%20sunny%20open%20farm%20landscape%2C%20editorial%20agricultural%20photography%2C%20vibrant%20natural%20colors%2C%20clean%20composition&width=600&height=450&seq=crop-san-01&orientation=landscape'
   },
   {
     id: 'phan-trang-cao-su',

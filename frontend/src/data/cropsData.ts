@@ -161,7 +161,7 @@ export const CROPS_DATA: CropItem[] = [
     category: 'luong_thuc',
     categoryLabel: 'Cây lương thực & chế biến',
     regions: ['Hướng Hóa', 'Đakrông', 'Cam Lộ', 'Gio Linh'],
-    imageUrl: 'https://images.unsplash.com/photo-1592417817098-8f3d6910985c?w=600&auto=format&fit=crop&q=80',
+    imageUrl: 'https://readdy.ai/api/search-image?query=Cassava%20field%20with%20broad%20green%20palmate%20leaves%20growing%20in%20red%20soil%20in%20central%20Vietnam%2C%20sunny%20open%20farm%20landscape%2C%20editorial%20agricultural%20photography%2C%20vibrant%20natural%20colors%2C%20clean%20composition&width=600&height=450&seq=crop-san-01&orientation=landscape',
     season: 'Trồng tháng 1 - 2 hoặc tháng 5 - 6; Thu hoạch sau 9 - 11 tháng',
     soil: 'Đất đồi dốc, đất xám bạc màu, đất cát pha',
     soilDesc: 'Dễ canh tác trên các sườn đồi, chịu hạn cực tốt nhưng cần chống xói mòn.',
