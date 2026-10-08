@@ -24,16 +24,17 @@ function newSessionId(): string {
 
 interface Props {
   role: Role
+  initialQuestion?: string
 }
 
-export function Chat({ role }: Props) {
+export function Chat({ role, initialQuestion }: Props) {
   const [messages, setMessages] = useState<Message[]>(() => [
     { id: 'greeting', kind: 'greeting', text: role.greet },
   ])
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(initialQuestion ?? '')
   const [loading, setLoading] = useState(false)
   const [slow, setSlow] = useState(false)
-  const [voiceDraft, setVoiceDraft] = useState(false)
+  const [voiceDraft, setVoiceDraft] = useState(Boolean(initialQuestion))
 
   const session = useRef(newSessionId())
   const counter = useRef(0)

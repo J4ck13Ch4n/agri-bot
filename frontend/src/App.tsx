@@ -1,26 +1,53 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AuthError, fetchHealth, fetchSession, onUnauthorized } from './api'
-import { Chat } from './components/Chat'
+import { Layout } from './components/Layout'
 import { Icon } from './components/Icon'
-import { Login } from './components/Login'
-import { RolePicker } from './components/RolePicker'
-import { roleByKey, type RoleKey } from './roles'
-import { clearToken, loadRole, loadToken, saveRole } from './storage'
+import { AIAssistantPage } from './pages/AIAssistantPage'
+import { CropsPage } from './pages/CropsPage'
+import { HomePage } from './pages/HomePage'
+import { ImageRecognitionPage } from './pages/ImageRecognitionPage'
+import { KnowledgePage } from './pages/KnowledgePage'
+import { PestsPage } from './pages/PestsPage'
+import { WeatherPage } from './pages/WeatherPage'
+import { clearToken, loadToken } from './storage'
 
-// checking: đang hỏi máy chủ | offline: không liên lạc được | required: cần nhập mã | ready: vào được
-type Gate = 'checking' | 'offline' | 'required' | 'ready'
+type Gate = 'checking' | 'offline' | 'ready'
 
-const EXPIRED_NOTICE = 'Phiên đăng nhập đã hết hạn. Vui lòng nhập lại mã.'
+const EXPIRED_NOTICE = 'Phiên đăng nhập đã hết hạn. Vui lòng nhập lại mã truy cập.'
+
+function getHashRoute(): { path: string; query: Record<string, string> } {
+  const hash = window.location.hash || '#/'
+  const [routePart, queryPart] = hash.split('?')
+  const query: Record<string, string> = {}
+  if (queryPart) {
+    const sp = new URLSearchParams(queryPart)
+    sp.forEach((v, k) => {
+      query[k] = v
+    })
+  }
+  return { path: routePart.replace(/\/+$/, '') || '#/', query }
+}
 
 export default function App() {
-  // Người dùng cũ vào thẳng khung chat với vai trò đã chọn lần trước.
-  const [roleKey, setRoleKey] = useState<RoleKey | null>(loadRole)
-  const [lastRole, setLastRole] = useState<RoleKey | null>(roleKey)
+  const [route, setRoute] = useState(getHashRoute)
   const [gate, setGate] = useState<Gate>('checking')
   const [authOn, setAuthOn] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(Boolean(loadToken()))
+  const [loginModalOpen, setLoginModalOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
-  const role = roleKey ? roleByKey(roleKey) : null
-  const inChat = gate === 'ready' && role !== null
+
+  // Lắng nghe thay đổi URL hash
+  useEffect(() => {
+    const onHashChange = () => {
+      const current = getHashRoute()
+      setRoute(current)
+      if (current.path === '#/dang-nhap') {
+        setLoginModalOpen(true)
+      }
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
 
   const checkSession = useCallback(async () => {
     setGate('checking')
@@ -28,26 +55,25 @@ export default function App() {
       const health = await fetchHealth()
       setAuthOn(health.auth)
       if (!health.auth) {
+        setIsLoggedIn(true)
         setGate('ready')
         return
       }
-      if (!health.authReady) {
-        setNotice('Máy chủ chưa cấu hình đăng nhập. Vui lòng liên hệ quản trị.')
-        setGate('required')
-        return
-      }
       if (!loadToken()) {
-        setGate('required')
+        setIsLoggedIn(false)
+        setGate('ready')
         return
       }
       try {
         await fetchSession()
+        setIsLoggedIn(true)
         setGate('ready')
       } catch (err) {
         if (!(err instanceof AuthError)) throw err
         clearToken()
+        setIsLoggedIn(false)
         setNotice(EXPIRED_NOTICE)
-        setGate('required')
+        setGate('ready')
       }
     } catch {
       setGate('offline')
@@ -58,106 +84,100 @@ export default function App() {
     void checkSession()
   }, [checkSession])
 
-  // Đang dùng mà máy chủ báo 401 (token hết hạn hoặc mã bị thu hồi): quay về trang nhập mã.
   useEffect(
     () =>
       onUnauthorized(() => {
+        setIsLoggedIn(false)
         setNotice(EXPIRED_NOTICE)
-        setGate('required')
+        setLoginModalOpen(true)
       }),
     [],
   )
 
-  function pickRole(key: RoleKey) {
-    saveRole(key)
-    setLastRole(key)
-    setRoleKey(key)
+  function handleLogout() {
+    clearToken()
+    setIsLoggedIn(false)
+    setNotice(null)
   }
 
-  function logout() {
-    clearToken()
+  function handleLoginSuccess() {
+    setIsLoggedIn(true)
     setNotice(null)
-    setGate('required')
+    setLoginModalOpen(false)
+    if (route.path === '#/dang-nhap') {
+      window.location.hash = '#/'
+    }
   }
+
+  const path = route.path
 
   return (
-    <div className="app">
-      <header className="header">
-        <div className="header-inner">
-          {/* Ô trái: nút quay lại chọn vai trò khi đang trò chuyện; ô phải để trống cho cân. */}
-          {inChat && role ? (
-            <button
-              type="button"
-              className="back-button"
-              onClick={() => setRoleKey(null)}
-              aria-label={`Quay lại chọn vai trò (đang là ${role.name})`}
-            >
-              <Icon name="arrow-left" size={22} />
-            </button>
-          ) : (
-            <span aria-hidden="true" />
+    <Layout
+      currentPath={path}
+      authOn={authOn}
+      isLoggedIn={isLoggedIn}
+      isLoginModalOpen={loginModalOpen}
+      loginNotice={notice}
+      onOpenLogin={() => setLoginModalOpen(true)}
+      onCloseLogin={() => {
+        setLoginModalOpen(false)
+        if (path === '#/dang-nhap') {
+          window.location.hash = '#/'
+        }
+      }}
+      onLoginSuccess={handleLoginSuccess}
+      onLogout={handleLogout}
+    >
+      {gate === 'checking' && (
+        <div className="flex h-96 flex-col items-center justify-center gap-3" role="status" aria-label="Đang kết nối máy chủ">
+          <div className="h-10 w-10 animate-spin rounded-full border-3 border-[#2f6b3a] border-t-transparent" />
+          <p className="text-xs text-gray-500">Đang kiểm tra kết nối hệ thống...</p>
+        </div>
+      )}
+
+      {gate === 'offline' && (
+        <div className="mx-auto my-16 max-w-md rounded-3xl border border-red-200 bg-red-50/70 p-8 text-center" role="alert">
+          <Icon name="alert" size={36} className="mx-auto text-red-600 mb-3" />
+          <h2 className="text-lg font-bold text-red-950">Không kết nối được máy chủ</h2>
+          <p className="mt-1 text-xs text-red-700 leading-relaxed">
+            Vui lòng kiểm tra kết nối mạng hoặc thử lại sau ít phút.
+          </p>
+          <button
+            type="button"
+            onClick={() => void checkSession()}
+            className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#2f6b3a] px-5 py-2.5 text-xs font-bold text-white shadow hover:bg-[#1f4a28]"
+          >
+            <Icon name="refresh" size={15} />
+            <span>Thử lại</span>
+          </button>
+        </div>
+      )}
+
+      {gate === 'ready' && (
+        <>
+          {(path === '#/' || path === '' || path === '#/dang-nhap') && (
+            <HomePage onOpenLogin={() => setLoginModalOpen(true)} />
           )}
 
-          <div className="header-center">
-            <span className="logo">
-              <Icon name="logo" size={24} />
-            </span>
-            <div className="brand">
-              <h1>Nông Lâm AI</h1>
-              {inChat && role ? (
-                <p className="brand-sub">{role.short ?? role.name}</p>
-              ) : (
-                <p className="brand-sub brand-tagline">Trợ lý nông-lâm nghiệp &amp; STEM Quảng Trị</p>
-              )}
-            </div>
-          </div>
-
-          <span aria-hidden="true" />
-        </div>
-      </header>
-
-      <main className="main">
-        {gate === 'checking' && (
-          <div className="center" role="status" aria-label="Đang kiểm tra">
-            <span className="dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-          </div>
-        )}
-
-        {gate === 'offline' && (
-          <div className="center" role="alert">
-            <p className="center-text">Không kết nối được máy chủ.</p>
-            <button type="button" className="action" onClick={() => void checkSession()}>
-              <Icon name="refresh" size={18} />
-              <span>Thử lại</span>
-            </button>
-          </div>
-        )}
-
-        {gate === 'required' && (
-          <Login
-            notice={notice}
-            onSuccess={() => {
-              setNotice(null)
-              setGate('ready')
-            }}
-          />
-        )}
-
-        {gate === 'ready' &&
-          (role ? (
-            <Chat key={role.key} role={role} />
-          ) : (
-            <RolePicker
-              current={lastRole}
-              onPick={pickRole}
-              onLogout={authOn ? logout : undefined}
+          {path === '#/tro-ly-ai' && (
+            <AIAssistantPage
+              authOn={authOn}
+              onLogout={handleLogout}
+              initialQuestion={route.query.q}
             />
-          ))}
-      </main>
-    </div>
+          )}
+
+          {path === '#/cay-trong' && <CropsPage />}
+
+          {path === '#/sau-benh' && <PestsPage />}
+
+          {path === '#/thoi-tiet' && <WeatherPage />}
+
+          {path === '#/kien-thuc' && <KnowledgePage />}
+
+          {path === '#/nhan-dien-anh' && <ImageRecognitionPage />}
+        </>
+      )}
+    </Layout>
   )
 }

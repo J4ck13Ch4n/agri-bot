@@ -1,4 +1,9 @@
+@import "tailwindcss";
+
 :root {
+  --primary: #2f6b3a;
+  --primary-hover: #1f4a28;
+  --secondary: #10b981;
   --green-900: #1f4a28;
   --green-700: #2f6b3a;
   --green-600: #3a7d47;
