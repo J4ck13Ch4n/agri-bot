@@ -28,7 +28,7 @@ export function Layout({
   onLoginSuccess,
   onLogout,
 }: Props) {
-  const isHome = currentPath === '' || currentPath === '#/' || currentPath === '/'
+  const isHome = currentPath === '/'
 
   return (
     <div className="min-h-screen flex flex-col bg-background-50 text-foreground-950 antialiased">

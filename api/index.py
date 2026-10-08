@@ -50,6 +50,6 @@ if (PUBLIC / "index.html").exists():
     if (PUBLIC / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=PUBLIC / "assets"), name="assets")
 
-    @app.get("/", include_in_schema=False)
-    def serve_frontend():
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str = ""):
         return FileResponse(PUBLIC / "index.html", media_type="text/html")

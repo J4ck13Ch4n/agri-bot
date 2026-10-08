@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from './Link'
 
 interface Props {
   currentPath: string
@@ -9,20 +10,20 @@ interface Props {
 }
 
 const NAV_ITEMS = [
-  { label: 'Trang chủ', to: '#/' },
-  { label: 'Trợ lý AI', to: '#/tro-ly-ai' },
-  { label: 'Nhận diện ảnh', to: '#/nhan-dien-anh' },
-  { label: 'Cây trồng', to: '#/cay-trong' },
-  { label: 'Sâu bệnh', to: '#/sau-benh' },
-  { label: 'Thời tiết', to: '#/thoi-tiet' },
-  { label: 'Kho kiến thức', to: '#/kien-thuc' },
+  { label: 'Trang chủ', to: '/' },
+  { label: 'Trợ lý AI', to: '/tro-ly-ai' },
+  { label: 'Nhận diện ảnh', to: '/nhan-dien-anh' },
+  { label: 'Cây trồng', to: '/cay-trong' },
+  { label: 'Sâu bệnh', to: '/sau-benh' },
+  { label: 'Thời tiết', to: '/thoi-tiet' },
+  { label: 'Kho kiến thức', to: '/kien-thuc' },
 ]
 
 export function Navbar({ currentPath, isLoggedIn, onOpenLogin }: Props) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const isHome = currentPath === '' || currentPath === '#/' || currentPath === '/'
+  const isHome = currentPath === '/'
   const isTransparent = isHome && !scrolled && !mobileOpen
 
   useEffect(() => {
@@ -39,8 +40,8 @@ export function Navbar({ currentPath, isLoggedIn, onOpenLogin }: Props) {
   }, [currentPath])
 
   const isActive = (to: string) => {
-    if (to === '#/') return isHome
-    return currentPath.startsWith(to)
+    if (to === '/') return currentPath === '/'
+    return currentPath === to || currentPath.startsWith(`${to}/`)
   }
 
   return (
@@ -54,7 +55,7 @@ export function Navbar({ currentPath, isLoggedIn, onOpenLogin }: Props) {
       <div className="w-full px-4 md:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <a href="#/" className="flex items-center gap-3 cursor-pointer shrink-0">
+          <Link to="/" className="flex items-center gap-3 cursor-pointer shrink-0">
             <span
               className={`w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-lg transition-colors ${
                 isTransparent ? 'bg-background-50/20 backdrop-blur' : 'bg-primary-500'
@@ -78,16 +79,16 @@ export function Navbar({ currentPath, isLoggedIn, onOpenLogin }: Props) {
                 Quảng Trị
               </span>
             </span>
-          </a>
+          </Link>
 
           {/* Desktop Nav */}
           <nav className="hidden lg:flex items-center gap-1" aria-label="Điều hướng chính">
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.to)
               return (
-                <a
+                <Link
                   key={item.to}
-                  href={item.to}
+                  to={item.to}
                   className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     isTransparent
                       ? active
@@ -99,7 +100,7 @@ export function Navbar({ currentPath, isLoggedIn, onOpenLogin }: Props) {
                   }`}
                 >
                   {item.label}
-                </a>
+                </Link>
               )
             })}
           </nav>
@@ -119,13 +120,13 @@ export function Navbar({ currentPath, isLoggedIn, onOpenLogin }: Props) {
               <span>{isLoggedIn ? 'Tài khoản' : 'Đăng nhập'}</span>
             </button>
 
-            <a
-              href="#/tro-ly-ai"
+            <Link
+              to="/tro-ly-ai"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary-500 text-background-50 text-xs md:text-sm font-semibold hover:bg-primary-600 transition-colors cursor-pointer whitespace-nowrap shadow-xs"
             >
               <i className="ri-robot-2-line text-base" />
               <span>Hỏi trợ lý AI</span>
-            </a>
+            </Link>
 
             {/* Mobile menu trigger */}
             <button
@@ -150,9 +151,9 @@ export function Navbar({ currentPath, isLoggedIn, onOpenLogin }: Props) {
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.to)
             return (
-              <a
+              <Link
                 key={item.to}
-                href={item.to}
+                to={item.to}
                 className={`block px-3 py-2.5 text-sm font-medium rounded-md transition-colors ${
                   active
                     ? 'text-primary-700 bg-primary-100 font-semibold'
@@ -160,7 +161,7 @@ export function Navbar({ currentPath, isLoggedIn, onOpenLogin }: Props) {
                 }`}
               >
                 {item.label}
-              </a>
+              </Link>
             )
           })}
           <div className="pt-2 border-t border-background-200 flex flex-col gap-2">
@@ -170,7 +171,7 @@ export function Navbar({ currentPath, isLoggedIn, onOpenLogin }: Props) {
                 setMobileOpen(false)
                 onOpenLogin()
               }}
-              className="w-full flex items-center justify-center gap-2 py-2.5 text-xs font-semibold rounded-md border border-background-200 text-foreground-700 hover:bg-background-100"
+              className="w-full flex items-center justify-center gap-2 py-2.5 text-xs font-semibold rounded-md border border-background-200 text-foreground-700 hover:bg-background-100 cursor-pointer"
             >
               <i className="ri-user-line text-sm" />
               <span>{isLoggedIn ? 'Tài khoản người dùng' : 'Đăng nhập mã truy cập'}</span>

@@ -1,4 +1,5 @@
 import { useState, useRef, type ChangeEvent } from 'react'
+import { Link } from './Link'
 
 interface AnalysisResult {
   diseaseName: string
@@ -240,13 +241,13 @@ export function ImageUploader() {
                 </div>
 
                 <div className="pt-2">
-                  <a
-                    href={`#/tro-ly-ai?q=${encodeURIComponent(analysis.suggestedPrompt)}`}
+                  <Link
+                    to={`/tro-ly-ai?q=${encodeURIComponent(analysis.suggestedPrompt)}`}
                     className="inline-flex w-full items-center justify-center gap-2 px-5 py-3 rounded-md bg-primary-500 text-background-50 font-semibold hover:bg-primary-600 transition-colors text-sm cursor-pointer shadow-xs"
                   >
                     <i className="ri-robot-2-line text-lg" />
                     <span>Hỏi trợ lý AI chi tiết cách xử lý</span>
-                  </a>
+                  </Link>
                 </div>
               </div>
             ) : (

@@ -1,3 +1,4 @@
+import { Link } from '../components/Link'
 import { CROPS_DATA } from '../data/cropsData'
 
 interface Props {
@@ -15,56 +16,56 @@ const NINE_FUNCTIONS = [
     icon: 'ri-robot-2-line',
     title: 'Trợ lý AI nông nghiệp',
     desc: 'Hỏi đáp về cây trồng, vật nuôi, hướng dẫn kỹ thuật canh tác và phân tích vấn đề bạn mô tả.',
-    to: '#/tro-ly-ai',
+    to: '/tro-ly-ai',
     tone: 'primary' as const,
   },
   {
     icon: 'ri-camera-lens-line',
     title: 'Nhận diện hình ảnh',
     desc: 'Chụp hoặc tải ảnh lá, cây, quả để AI phân tích dấu hiệu bất thường và gợi ý hướng xử lý.',
-    to: '#/nhan-dien-anh',
+    to: '/nhan-dien-anh',
     tone: 'accent' as const,
   },
   {
     icon: 'ri-plant-line',
     title: 'Thư viện cây trồng',
     desc: 'Lúa, hồ tiêu, cà phê, cao su, sắn, ngô, rau màu, cây ăn quả và cây trồng phổ biến tại Quảng Trị.',
-    to: '#/cay-trong',
+    to: '/cay-trong',
     tone: 'primary' as const,
   },
   {
     icon: 'ri-sun-cloudy-line',
     title: 'Thông tin thời tiết',
     desc: 'Thời tiết Quảng Trị, cảnh báo điều kiện bất lợi và gợi ý công việc nông nghiệp theo ngày.',
-    to: '#/thoi-tiet',
+    to: '/thoi-tiet',
     tone: 'secondary' as const,
   },
   {
     icon: 'ri-bug-2-line',
     title: 'Tra cứu sâu bệnh',
     desc: 'Tìm theo cây hoặc theo triệu chứng, xem hình minh họa và biện pháp phòng ngừa hiệu quả.',
-    to: '#/sau-benh',
+    to: '/sau-benh',
     tone: 'accent' as const,
   },
   {
     icon: 'ri-book-open-line',
     title: 'Kho kiến thức',
     desc: 'Kỹ thuật trồng, chăm sóc, thu hoạch, bảo quản, phòng trừ sâu bệnh và canh tác bền vững.',
-    to: '#/kien-thuc',
+    to: '/kien-thuc',
     tone: 'primary' as const,
   },
   {
     icon: 'ri-user-star-line',
     title: 'Tài khoản người dùng',
     desc: 'Đăng nhập Google, lưu lịch sử hỏi đáp, cây trồng quan tâm và kết quả phân tích hình ảnh.',
-    to: '#/dang-nhap',
+    to: '/dang-nhap',
     tone: 'secondary' as const,
   },
   {
     icon: 'ri-admin-line',
     title: 'Trang quản trị',
     desc: 'Quản lý người dùng, bài viết, dữ liệu cây trồng, câu hỏi thường gặp và thống kê lượt dùng AI.',
-    to: '#/tro-ly-ai',
+    to: '/quan-tri',
     tone: 'accent' as const,
   },
 ]
@@ -177,20 +178,20 @@ export function HomePage({ onOpenLogin }: Props) {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 mb-10">
-                <a
-                  href="#/tro-ly-ai"
+                <Link
+                  to="/tro-ly-ai"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-primary-500 text-background-50 font-semibold hover:bg-primary-600 transition-colors cursor-pointer whitespace-nowrap shadow-sm"
                 >
                   <i className="ri-robot-2-line text-lg" />
                   Hỏi trợ lý AI
-                </a>
-                <a
-                  href="#/nhan-dien-anh"
+                </Link>
+                <Link
+                  to="/nhan-dien-anh"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-background-50/10 backdrop-blur border border-background-50/40 text-background-50 font-semibold hover:bg-background-50/20 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <i className="ri-camera-lens-line text-lg" />
                   Chụp ảnh lá, cây
-                </a>
+                </Link>
               </div>
 
               <div className="flex flex-wrap gap-6 md:gap-10">
@@ -229,10 +230,10 @@ export function HomePage({ onOpenLogin }: Props) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
             {NINE_FUNCTIONS.map((item) => (
-              <a
+              <Link
                 key={item.title}
-                href={item.to}
-                onClick={item.to === '#/dang-nhap' ? (e) => { e.preventDefault(); onOpenLogin(); } : undefined}
+                to={item.to}
+                onClick={item.to === '/dang-nhap' ? (e) => { e.preventDefault(); onOpenLogin(); } : undefined}
                 className="group p-5 md:p-6 rounded-lg bg-background-100 border border-background-200/70 hover:border-primary-300 transition-colors cursor-pointer flex flex-col justify-between"
               >
                 <div>
@@ -254,7 +255,7 @@ export function HomePage({ onOpenLogin }: Props) {
                   Khám phá
                   <i className="ri-arrow-right-line transition-transform group-hover:translate-x-1" />
                 </span>
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -279,20 +280,20 @@ export function HomePage({ onOpenLogin }: Props) {
                 gọn, dễ áp dụng.
               </p>
             </div>
-            <a
-              href="#/cay-trong"
+            <Link
+              to="/cay-trong"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-primary-500 text-background-50 font-semibold hover:bg-primary-600 transition-colors cursor-pointer whitespace-nowrap self-start"
             >
               Xem toàn bộ thư viện
               <i className="ri-arrow-right-line" />
-            </a>
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
             {crops.map((crop) => (
-              <a
+              <Link
                 key={crop.id}
-                href="#/cay-trong"
+                to={`/cay-trong/${crop.id}`}
                 className="group rounded-lg overflow-hidden bg-background-50 border border-background-200/70 hover:border-primary-300 transition-colors cursor-pointer flex flex-col"
               >
                 <div className="relative w-full h-44 overflow-hidden">
@@ -318,7 +319,7 @@ export function HomePage({ onOpenLogin }: Props) {
                     <i className="ri-arrow-right-line transition-transform group-hover:translate-x-1" />
                   </span>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -370,13 +371,13 @@ export function HomePage({ onOpenLogin }: Props) {
                     </li>
                   ))}
                 </ul>
-                <a
-                  href="#/tro-ly-ai"
+                <Link
+                  to="/tro-ly-ai"
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-background-50 text-primary-700 font-semibold hover:bg-background-100 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <i className="ri-chat-3-line" />
                   Bắt đầu hỏi đáp
-                </a>
+                </Link>
               </div>
             </div>
 
@@ -406,13 +407,13 @@ export function HomePage({ onOpenLogin }: Props) {
                     </li>
                   ))}
                 </ul>
-                <a
-                  href="#/nhan-dien-anh"
+                <Link
+                  to="/nhan-dien-anh"
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-background-50 text-accent-700 font-semibold hover:bg-background-100 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <i className="ri-upload-2-line" />
                   Tải ảnh phân tích
-                </a>
+                </Link>
               </div>
               <div className="px-6 md:px-8 py-4 bg-accent-900 flex items-start gap-2">
                 <i className="ri-alert-line text-accent-300 mt-0.5" />
@@ -509,13 +510,13 @@ export function HomePage({ onOpenLogin }: Props) {
                 </ul>
               </div>
 
-              <a
-                href="#/thoi-tiet"
+              <Link
+                to="/thoi-tiet"
                 className="inline-flex items-center gap-2 mt-5 text-sm font-semibold text-primary-700 cursor-pointer hover:underline"
               >
                 Xem chi tiết thời tiết Quảng Trị
                 <i className="ri-arrow-right-line" />
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -539,20 +540,20 @@ export function HomePage({ onOpenLogin }: Props) {
               hình minh họa và biện pháp phòng ngừa.
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
-              <a
-                href="#/sau-benh"
+              <Link
+                to="/sau-benh"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-primary-500 text-background-50 font-semibold hover:bg-primary-600 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <i className="ri-search-line text-lg" />
                 Tra cứu sâu bệnh
-              </a>
-              <a
-                href="#/nhan-dien-anh"
+              </Link>
+              <Link
+                to="/nhan-dien-anh"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md border border-primary-300 text-primary-700 font-semibold hover:bg-primary-50 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <i className="ri-camera-lens-line text-lg" />
                 Chụp ảnh để AI xem
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -561,13 +562,13 @@ export function HomePage({ onOpenLogin }: Props) {
               <p className="text-sm font-semibold text-foreground-800 mb-3">Tìm theo triệu chứng</p>
               <div className="flex flex-wrap gap-2">
                 {SYMPTOM_TAGS.map((tag) => (
-                  <a
+                  <Link
                     key={tag}
-                    href="#/sau-benh"
+                    to="/sau-benh"
                     className="px-3 py-1.5 rounded-full bg-accent-100 text-accent-800 text-sm font-medium hover:bg-accent-200 transition-colors cursor-pointer"
                   >
                     {tag}
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -576,13 +577,13 @@ export function HomePage({ onOpenLogin }: Props) {
               <p className="text-sm font-semibold text-foreground-800 mb-3">Tìm theo cây trồng</p>
               <div className="flex flex-wrap gap-2">
                 {CROP_TAGS.map((tag) => (
-                  <a
+                  <Link
                     key={tag}
-                    href="#/sau-benh"
+                    to="/sau-benh"
                     className="px-3 py-1.5 rounded-full bg-primary-100 text-primary-800 text-sm font-medium hover:bg-primary-200 transition-colors cursor-pointer"
                   >
                     {tag}
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -610,9 +611,9 @@ export function HomePage({ onOpenLogin }: Props) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
             {KNOWLEDGE_TOPICS.map((topic) => (
-              <a
+              <Link
                 key={topic.title}
-                href="#/kien-thuc"
+                to="/kien-thuc"
                 className="group p-5 md:p-6 rounded-lg border border-background-200/70 bg-background-100 hover:border-primary-300 transition-colors cursor-pointer flex items-start gap-4"
               >
                 <span className="w-12 h-12 flex items-center justify-center rounded-lg bg-secondary-100 text-secondary-700 shrink-0">
@@ -624,7 +625,7 @@ export function HomePage({ onOpenLogin }: Props) {
                   </h3>
                   <p className="text-sm text-foreground-600 leading-relaxed">{topic.desc}</p>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -657,12 +658,12 @@ export function HomePage({ onOpenLogin }: Props) {
                   <i className="ri-google-fill text-lg" />
                   Đăng nhập bằng Google
                 </button>
-                <a
-                  href="#/kien-thuc"
+                <Link
+                  to="/kien-thuc"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-primary-700 text-background-50 font-semibold hover:bg-primary-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Xem kho kiến thức
-                </a>
+                </Link>
               </div>
             </div>
           </div>

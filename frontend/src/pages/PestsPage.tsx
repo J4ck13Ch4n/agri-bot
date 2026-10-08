@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from '../components/Link'
 import { PESTS_DATA, PEST_SYMPTOMS_MAP, type PestItem } from '../data/pestsData'
 
 export function PestsPage() {
@@ -155,13 +156,13 @@ export function PestsPage() {
               >
                 Xem cách trị
               </button>
-              <a
-                href={`#/tro-ly-ai?q=${encodeURIComponent(pest.suggestedPrompt)}`}
+              <Link
+                to={`/tro-ly-ai?q=${encodeURIComponent(pest.suggestedPrompt)}`}
                 className="px-3 py-2 rounded-md bg-primary-500 text-background-50 hover:bg-primary-600 transition-colors flex items-center justify-center cursor-pointer"
                 title="Hỏi AI cách trị"
               >
                 <i className="ri-robot-2-line text-sm" />
-              </a>
+              </Link>
             </div>
           </div>
         ))}
@@ -234,13 +235,13 @@ export function PestsPage() {
             </div>
 
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-background-200 pt-5">
-              <a
-                href={`#/tro-ly-ai?q=${encodeURIComponent(selectedPest.suggestedPrompt)}`}
+              <Link
+                to={`/tro-ly-ai?q=${encodeURIComponent(selectedPest.suggestedPrompt)}`}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-primary-500 text-background-50 font-semibold hover:bg-primary-600 transition-colors text-xs cursor-pointer w-full sm:w-auto"
               >
                 <i className="ri-robot-2-line" />
                 Hỏi AI phác đồ điều trị chi tiết
-              </a>
+              </Link>
 
               <button
                 type="button"

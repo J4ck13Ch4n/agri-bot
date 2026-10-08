@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AuthError, fetchHealth, fetchSession, onUnauthorized } from './api'
 import { Layout } from './components/Layout'
+import { PageHeader } from './components/PageHeader'
 import { AIAssistantPage } from './pages/AIAssistantPage'
 import { CropsPage } from './pages/CropsPage'
 import { HomePage } from './pages/HomePage'
@@ -8,7 +9,7 @@ import { ImageRecognitionPage } from './pages/ImageRecognitionPage'
 import { KnowledgePage } from './pages/KnowledgePage'
 import { PestsPage } from './pages/PestsPage'
 import { WeatherPage } from './pages/WeatherPage'
-import { getCurrentHashRoute } from './route'
+import { getCurrentRoute, navigate } from './route'
 import { clearToken, loadToken } from './storage'
 
 type Gate = 'checking' | 'offline' | 'ready'
@@ -16,24 +17,24 @@ type Gate = 'checking' | 'offline' | 'ready'
 const EXPIRED_NOTICE = 'Phiên đăng nhập đã hết hạn. Vui lòng nhập lại mã truy cập.'
 
 export default function App() {
-  const [route, setRoute] = useState(getCurrentHashRoute)
+  const [route, setRoute] = useState(getCurrentRoute)
   const [gate, setGate] = useState<Gate>('checking')
   const [authOn, setAuthOn] = useState(false)
   const [isLoggedIn, setIsLoggedIn] = useState(Boolean(loadToken()))
   const [loginModalOpen, setLoginModalOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
 
-  // Lắng nghe thay đổi URL hash
+  // Lắng nghe thay đổi popstate (chuẩn HTML5 pushState & history navigation)
   useEffect(() => {
-    const onHashChange = () => {
-      const current = getCurrentHashRoute()
+    const handlePopState = () => {
+      const current = getCurrentRoute()
       setRoute(current)
-      if (current.path === '#/dang-nhap') {
+      if (current.path === '/dang-nhap') {
         setLoginModalOpen(true)
       }
     }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
   const checkSession = useCallback(async () => {
@@ -90,8 +91,8 @@ export default function App() {
     setIsLoggedIn(true)
     setNotice(null)
     setLoginModalOpen(false)
-    if (route.path === '#/dang-nhap') {
-      window.location.hash = '#/'
+    if (route.path === '/dang-nhap') {
+      navigate('/')
     }
   }
 
@@ -107,20 +108,20 @@ export default function App() {
       onOpenLogin={() => setLoginModalOpen(true)}
       onCloseLogin={() => {
         setLoginModalOpen(false)
-        if (path === '#/dang-nhap') {
-          window.location.hash = '#/'
+        if (path === '/dang-nhap') {
+          navigate('/')
         }
       }}
       onLoginSuccess={handleLoginSuccess}
       onLogout={handleLogout}
     >
-      {/* Trang chủ: luôn render tức thì, không bị chặn bởi gate session */}
-      {(path === '#/' || path === '#/dang-nhap') && (
+      {/* Trang chủ */}
+      {(path === '/' || path === '/dang-nhap') && (
         <HomePage onOpenLogin={() => setLoginModalOpen(true)} />
       )}
 
       {/* Trợ lý AI */}
-      {path === '#/tro-ly-ai' && (
+      {path === '/tro-ly-ai' && (
         gate === 'offline' ? (
           <div className="mx-auto my-16 max-w-md rounded-lg border border-red-200 bg-red-50 p-8 text-center" role="alert">
             <i className="ri-error-warning-line text-4xl text-red-600 mb-3" />
@@ -147,19 +148,37 @@ export default function App() {
       )}
 
       {/* Cây trồng */}
-      {path === '#/cay-trong' && <CropsPage />}
+      {(path === '/cay-trong' || path.startsWith('/cay-trong/')) && <CropsPage />}
 
       {/* Sâu bệnh */}
-      {path === '#/sau-benh' && <PestsPage />}
+      {path === '/sau-benh' && <PestsPage />}
 
       {/* Thời tiết */}
-      {path === '#/thoi-tiet' && <WeatherPage />}
+      {path === '/thoi-tiet' && <WeatherPage />}
 
       {/* Kho kiến thức */}
-      {path === '#/kien-thuc' && <KnowledgePage />}
+      {(path === '/kien-thuc' || path.startsWith('/kien-thuc/')) && <KnowledgePage />}
 
       {/* Nhận diện ảnh */}
-      {path === '#/nhan-dien-anh' && <ImageRecognitionPage />}
+      {path === '/nhan-dien-anh' && <ImageRecognitionPage />}
+
+      {/* Tài khoản người dùng */}
+      {path === '/tai-khoan' && (
+        <PageHeader
+          title="Tài khoản người dùng"
+          description="Đăng nhập Google hoặc mã truy cập để lưu lịch sử hỏi đáp, cây trồng quan tâm và kết quả phân tích hình ảnh."
+          icon="ri-user-star-line"
+        />
+      )}
+
+      {/* Trang quản trị */}
+      {path === '/quan-tri' && (
+        <PageHeader
+          title="Trang quản trị"
+          description="Quản lý người dùng, bài viết, dữ liệu cây trồng, câu hỏi thường gặp và thống kê lượt dùng AI Quảng Trị."
+          icon="ri-admin-line"
+        />
+      )}
     </Layout>
   )
 }

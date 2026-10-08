@@ -9,6 +9,7 @@
     { "source": "/stats", "destination": "/api/index?endpoint=stats" },
     { "source": "/tts", "destination": "/api/index?endpoint=tts" },
     { "source": "/auth/login", "destination": "/api/index?endpoint=auth_login" },
-    { "source": "/auth/me", "destination": "/api/index?endpoint=auth_me" }
+    { "source": "/auth/me", "destination": "/api/index?endpoint=auth_me" },
+    { "source": "/((?!api|chat|health|stats|tts|auth|assets).*)", "destination": "/index.html" }
   ]
 }

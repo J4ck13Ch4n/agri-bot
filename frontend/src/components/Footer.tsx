@@ -1,3 +1,5 @@
+import { Link } from './Link'
+
 export function Footer() {
   return (
     <footer className="bg-primary-950 text-background-100">
@@ -30,24 +32,24 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <a href="#/tro-ly-ai" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/tro-ly-ai" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Trợ lý AI nông nghiệp
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#/nhan-dien-anh" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/nhan-dien-anh" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Nhận diện hình ảnh
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#/cay-trong" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/cay-trong" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Thư viện cây trồng
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#/thoi-tiet" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/thoi-tiet" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Thông tin thời tiết
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -59,24 +61,24 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <a href="#/sau-benh" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/sau-benh" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Tra cứu sâu bệnh
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#/kien-thuc" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/kien-thuc" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Kho kiến thức
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#/dang-nhap" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/dang-nhap" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Tài khoản của tôi
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#/tro-ly-ai" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/quan-tri" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Trang quản trị
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

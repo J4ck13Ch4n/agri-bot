@@ -3,25 +3,42 @@ export interface RouteInfo {
   query: Record<string, string>
 }
 
-export function parseHashRoute(hashString: string): RouteInfo {
-  const hash = hashString || '#/'
-  const [rawRoutePart, queryPart] = hash.split('?')
+export function parseRoute(pathname: string, search: string = '', hash: string = ''): RouteInfo {
+  let rawPath = pathname || '/'
+  let queryStr = search ? search.replace(/^\?/, '') : ''
+
+  // Hỗ trợ tương thích ngược nếu người dùng gõ link cũ có hash '#/...'
+  if (hash && hash.startsWith('#/')) {
+    const [hashPath, hashQuery] = hash.slice(1).split('?')
+    if (hashPath) rawPath = hashPath
+    if (hashQuery && !queryStr) queryStr = hashQuery
+  }
+
   const query: Record<string, string> = {}
-  if (queryPart) {
-    const sp = new URLSearchParams(queryPart)
+  if (queryStr) {
+    const sp = new URLSearchParams(queryStr)
     sp.forEach((v, k) => {
       query[k] = v
     })
   }
 
-  let path = (rawRoutePart || '').trim().replace(/\/+$/, '')
-  if (!path || path === '#' || path === '#/') {
-    path = '#/'
-  }
+  let path = (rawPath || '').trim().replace(/\/+$/, '')
+  if (!path) path = '/'
 
   return { path, query }
 }
 
-export function getCurrentHashRoute(): RouteInfo {
-  return parseHashRoute(typeof window !== 'undefined' ? window.location.hash : '#/')
+export function getCurrentRoute(): RouteInfo {
+  if (typeof window === 'undefined') return { path: '/', query: {} }
+  return parseRoute(window.location.pathname, window.location.search, window.location.hash)
+}
+
+export function navigate(to: string) {
+  if (typeof window === 'undefined') return
+  if (to.startsWith('http://') || to.startsWith('https://')) {
+    window.location.href = to
+    return
+  }
+  window.history.pushState({}, '', to)
+  window.dispatchEvent(new PopStateEvent('popstate'))
 }
