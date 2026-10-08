@@ -161,7 +161,7 @@ export function HomePage({ onOpenLogin }: Props) {
       {/* ============================================================== */}
       {/* 1. HERO SECTION (ns)                                           */}
       {/* ============================================================== */}
-      <section className="relative w-full h-[560px] md:h-[680px] overflow-hidden">
+      <section className="relative w-full min-h-[560px] md:min-h-0 md:h-[680px] overflow-hidden">
         <img
           src="https://static.readdy.ai/image/cacfdc2647204d1eb6a25d03344b94e3/288574c3b5f069299d7bc87701e141cd.jpeg"
           alt="Nông dân Quảng Trị ứng dụng trợ lý AI nông nghiệp trên điện thoại giữa cánh đồng"
@@ -169,7 +169,7 @@ export function HomePage({ onOpenLogin }: Props) {
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/30 to-black/50" />
-        <div className="relative z-10 w-full h-full flex items-center">
+        <div className="relative z-10 w-full min-h-[560px] md:min-h-0 md:h-full flex items-center pt-24 pb-12 md:py-0">
           <div className="w-full px-4 md:px-8">
             <div className="max-w-3xl animate-fade-up">
               <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-background-50/15 backdrop-blur border border-background-50/30 text-background-50 text-xs md:text-sm font-medium mb-5">
@@ -314,7 +314,7 @@ export function HomePage({ onOpenLogin }: Props) {
                   onError={(e) => { e.currentTarget.style.visibility = 'hidden' }}
                     className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-background-50/90 backdrop-blur text-[11px] font-semibold text-secondary-800">
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-background-50/90 backdrop-blur text-xs md:text-[11px] md:leading-normal font-semibold text-secondary-800">
                     {crop.label}
                   </span>
                 </div>
@@ -501,7 +501,7 @@ export function HomePage({ onOpenLogin }: Props) {
                       <i className={`${item.icon} text-2xl text-accent-600`} />
                     </span>
                     <span className="text-sm font-semibold text-foreground-950">{item.temp}</span>
-                    <span className="text-[11px] text-foreground-500 mt-1">{item.note}</span>
+                    <span className="text-xs md:text-[11px] md:leading-normal text-foreground-500 mt-1">{item.note}</span>
                   </div>
                 ))}
               </div>
@@ -523,7 +523,7 @@ export function HomePage({ onOpenLogin }: Props) {
 
               <Link
                 to="/thoi-tiet"
-                className="inline-flex items-center gap-2 mt-5 text-sm font-semibold text-primary-700 cursor-pointer hover:underline"
+                className="inline-flex items-center gap-2 mt-5 min-h-11 md:min-h-0 text-sm font-semibold text-primary-700 cursor-pointer hover:underline"
               >
                 Xem chi tiết thời tiết Quảng Trị
                 <i className="ri-arrow-right-line" />
@@ -576,7 +576,7 @@ export function HomePage({ onOpenLogin }: Props) {
                   <Link
                     key={tag}
                     to="/sau-benh"
-                    className="px-3 py-1.5 rounded-full bg-accent-100 text-accent-800 text-sm font-medium hover:bg-accent-200 transition-colors cursor-pointer"
+                    className="px-3 py-2.5 md:py-1.5 rounded-full bg-accent-100 text-accent-800 text-sm font-medium hover:bg-accent-200 transition-colors cursor-pointer"
                   >
                     {tag}
                   </Link>
@@ -591,7 +591,7 @@ export function HomePage({ onOpenLogin }: Props) {
                   <Link
                     key={tag}
                     to="/sau-benh"
-                    className="px-3 py-1.5 rounded-full bg-primary-100 text-primary-800 text-sm font-medium hover:bg-primary-200 transition-colors cursor-pointer"
+                    className="px-3 py-2.5 md:py-1.5 rounded-full bg-primary-100 text-primary-800 text-sm font-medium hover:bg-primary-200 transition-colors cursor-pointer"
                   >
                     {tag}
                   </Link>

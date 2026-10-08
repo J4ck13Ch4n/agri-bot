@@ -30,7 +30,7 @@ export function WeatherPage() {
               key={d.id}
               type="button"
               onClick={() => setSelectedDistrictId(d.id)}
-              className={`px-3.5 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer ${
+              className={`px-3.5 py-2.5 md:py-2 rounded-md text-sm font-medium transition-colors cursor-pointer ${
                 selectedDistrictId === d.id
                   ? 'bg-primary-500 text-background-50 font-semibold'
                   : 'bg-background-100 border border-background-200 text-foreground-700 hover:bg-background-200'
@@ -88,7 +88,7 @@ export function WeatherPage() {
                   <i className="ri-sun-cloudy-line text-2xl text-accent-600" />
                 </span>
                 <span className="text-sm font-semibold text-foreground-950">{f.tempMax}° / {f.tempMin}°</span>
-                <span className="text-[11px] text-foreground-500 mt-1">{f.condition}</span>
+                <span className="text-xs md:text-[11px] md:leading-normal text-foreground-500 mt-1">{f.condition}</span>
               </div>
             ))}
           </div>

@@ -101,7 +101,7 @@ export function AIAssistantPage({ authOn, onLogout, initialQuestion }: Props) {
               <i className="ri-user-follow-line text-primary-700 text-sm" />
               <span className="font-semibold text-foreground-950">{r.name}</span>
             </div>
-            <p className="text-[11px] text-foreground-600 mt-1 line-clamp-1">{r.desc}</p>
+            <p className="text-xs md:text-[11px] md:leading-normal text-foreground-600 mt-1 line-clamp-1">{r.desc}</p>
           </button>
         ))}
       </div>

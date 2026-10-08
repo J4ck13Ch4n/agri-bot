@@ -125,7 +125,8 @@ export function Navbar({ currentPath, isLoggedIn, onOpenLogin }: Props) {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary-500 text-background-50 text-xs md:text-sm font-semibold hover:bg-primary-600 transition-colors cursor-pointer whitespace-nowrap shadow-xs"
             >
               <i className="ri-robot-2-line text-base" />
-              <span>Hỏi trợ lý AI</span>
+              <span className="sm:hidden">Hỏi AI</span>
+              <span className="hidden sm:inline">Hỏi trợ lý AI</span>
             </Link>
 
             {/* Mobile menu trigger */}

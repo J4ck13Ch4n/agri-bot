@@ -215,7 +215,7 @@ export function ImageUploader() {
                     <span className="font-heading font-bold text-2xl text-primary-700">
                       {analysis.confidence}%
                     </span>
-                    <p className="text-[10px] text-foreground-500">Độ khớp triệu chứng</p>
+                    <p className="text-xs md:text-[10px] md:leading-normal text-foreground-500">Độ khớp triệu chứng</p>
                   </div>
                 </div>
 

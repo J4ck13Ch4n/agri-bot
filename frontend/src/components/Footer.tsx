@@ -32,22 +32,22 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link to="/tro-ly-ai" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/tro-ly-ai" className="inline-flex items-center min-h-10 md:min-h-0 text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Trợ lý AI nông nghiệp
                 </Link>
               </li>
               <li>
-                <Link to="/nhan-dien-anh" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/nhan-dien-anh" className="inline-flex items-center min-h-10 md:min-h-0 text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Nhận diện hình ảnh
                 </Link>
               </li>
               <li>
-                <Link to="/cay-trong" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/cay-trong" className="inline-flex items-center min-h-10 md:min-h-0 text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Thư viện cây trồng
                 </Link>
               </li>
               <li>
-                <Link to="/thoi-tiet" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/thoi-tiet" className="inline-flex items-center min-h-10 md:min-h-0 text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Thông tin thời tiết
                 </Link>
               </li>
@@ -61,22 +61,22 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link to="/sau-benh" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/sau-benh" className="inline-flex items-center min-h-10 md:min-h-0 text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Tra cứu sâu bệnh
                 </Link>
               </li>
               <li>
-                <Link to="/kien-thuc" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/kien-thuc" className="inline-flex items-center min-h-10 md:min-h-0 text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Kho kiến thức
                 </Link>
               </li>
               <li>
-                <Link to="/dang-nhap" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/dang-nhap" className="inline-flex items-center min-h-10 md:min-h-0 text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Tài khoản của tôi
                 </Link>
               </li>
               <li>
-                <Link to="/quan-tri" className="text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
+                <Link to="/quan-tri" className="inline-flex items-center min-h-10 md:min-h-0 text-background-200 hover:text-secondary-300 cursor-pointer transition-colors">
                   Trang quản trị
                 </Link>
               </li>

@@ -59,7 +59,7 @@ export function KnowledgePage() {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCat(cat.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                className={`px-3 py-2.5 md:py-1.5 rounded-md text-sm md:text-xs font-medium transition-colors cursor-pointer ${
                   selectedCat === cat.id
                     ? 'bg-primary-500 text-background-50 font-semibold'
                     : 'bg-background-100 border border-background-200 text-foreground-700 hover:bg-background-200'
@@ -100,7 +100,7 @@ export function KnowledgePage() {
                 {art.targetCrops.map((c, i) => (
                   <span
                     key={i}
-                    className="px-2 py-0.5 rounded-md bg-background-50 text-[10px] text-foreground-600 border border-background-200/50"
+                    className="px-2 py-0.5 rounded-md bg-background-50 text-xs md:text-[10px] md:leading-normal text-foreground-600 border border-background-200/50"
                   >
                     {c}
                   </span>
@@ -109,13 +109,13 @@ export function KnowledgePage() {
             </div>
 
             <div className="mt-5 pt-3 border-t border-background-200/50 flex items-center justify-between text-xs">
-              <span className="text-foreground-500 truncate max-w-[160px] text-[11px]">
+              <span className="text-foreground-500 truncate max-w-[160px] text-xs md:text-[11px] md:leading-normal">
                 {art.authorOrSource}
               </span>
               <button
                 type="button"
                 onClick={() => setReadingArticle(art)}
-                className="font-semibold text-primary-700 hover:underline flex items-center gap-1 cursor-pointer"
+                className="font-semibold text-primary-700 hover:underline flex items-center gap-1 min-h-10 md:min-h-0 cursor-pointer"
               >
                 <span>Đọc hướng dẫn</span>
                 <i className="ri-arrow-right-line" />

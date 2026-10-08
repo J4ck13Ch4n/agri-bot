@@ -53,7 +53,7 @@ export function CropsPage() {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3.5 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer ${
+                className={`px-3.5 py-2.5 md:py-2 rounded-md text-sm font-medium transition-colors cursor-pointer ${
                   selectedCategory === cat.id
                     ? 'bg-primary-500 text-background-50 font-semibold'
                     : 'bg-background-100 border border-background-200 text-foreground-700 hover:bg-background-200'
@@ -82,7 +82,7 @@ export function CropsPage() {
                 onError={(e) => { e.currentTarget.style.visibility = 'hidden' }}
                   className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                 />
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-background-50/90 backdrop-blur text-[11px] font-semibold text-secondary-800">
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-background-50/90 backdrop-blur text-xs md:text-[11px] md:leading-normal font-semibold text-secondary-800">
                   {crop.categoryLabel}
                 </span>
               </div>
