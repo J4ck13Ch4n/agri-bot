@@ -66,6 +66,8 @@ export function Chat({ role, initialQuestion }: Props) {
   // Câu trả lời mới: cuộn tới ĐẦU câu trả lời để đọc từ trên xuống.
   // Các trường hợp khác (câu hỏi, đang soạn, lỗi): cuộn xuống cuối.
   useEffect(() => {
+    // Mới vào chỉ có lời chào: không cuộn, tránh trang bị kéo xuống cuối khung chat.
+    if (messages.length <= 1) return
     const last = messages[messages.length - 1]
     if (!loading && last?.kind === 'answer') {
       list.current

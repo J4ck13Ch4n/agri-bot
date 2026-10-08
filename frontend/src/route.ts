@@ -40,5 +40,6 @@ export function navigate(to: string) {
     return
   }
   window.history.pushState({}, '', to)
+  window.scrollTo(0, 0)
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
